@@ -1,0 +1,6 @@
+{
+  "name": "CareerVerse AI",
+  "description": "Unified multi-agent AI Operating System for students and mentors backed by a persistent Personal Knowledge Graph, grounded RAG study tools, resume-GitHub cross-audits, mock interviews, and deterministic placement prediction.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
