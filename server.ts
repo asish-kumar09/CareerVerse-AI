@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -243,27 +244,54 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 
-// SEO: robots.txt & sitemap.xml dynamically resolving the deployed domain
-const PUBLIC_APP_URL = (
-  process.env.APP_URL ||
-  'https://ais-pre-jgf7zpwy65l6glcgvgtuey-1035197746585.asia-east1.run.app'
-).replace(/\/+$/, '');
+// SEO: Resolve the actual deployed origin dynamically so robots.txt, sitemap.xml,
+// and canonical tags ALWAYS match the live Cloud Run or custom domain.
+function resolvePublicOrigin(req: express.Request): string {
+  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim();
+  const proto =
+    req.headers['x-forwarded-proto'] === 'https' || req.secure ? 'https' : 'http';
+  if (rawHost && !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawHost)) {
+    return `${proto}://${rawHost}`;
+  }
+  const configured = (process.env.APP_URL || '').trim();
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  return `${proto}://${rawHost || 'localhost:3000'}`;
+}
 
-app.get('/robots.txt', (_req, res) => {
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+app.get('/robots.txt', (req, res) => {
+  const origin = resolvePublicOrigin(req);
   res.type('text/plain');
   res.send(
-    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${PUBLIC_APP_URL}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`,
   );
 });
 
-app.get('/sitemap.xml', (_req, res) => {
+app.get('/google0ca0385cf57393ec.html', (_req, res) => {
+  res.type('text/html');
+  res.send('google-site-verification: google0ca0385cf57393ec.html');
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = resolvePublicOrigin(req);
   const today = new Date().toISOString().slice(0, 10);
   res.type('application/xml');
   res.send(
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
       `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       `  <url>\n` +
-      `    <loc>${PUBLIC_APP_URL}/</loc>\n` +
+      `    <loc>${origin}/</loc>\n` +
       `    <lastmod>${today}</lastmod>\n` +
       `    <changefreq>weekly</changefreq>\n` +
       `    <priority>1.0</priority>\n` +
@@ -1084,9 +1112,30 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    const distIndexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8');
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req, res) => {
+      const origin = resolvePublicOrigin(req);
+      const safePath = req.path && req.path.startsWith('/') ? req.path : '/';
+      const canonical = escapeHtmlAttr(`${origin}${safePath}`);
+      const ogImage = escapeHtmlAttr(`${origin}/og-card.jpg`);
+      const gscToken = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+      const dynamicTags = [
+        `<link rel="canonical" href="${canonical}" />`,
+        `<meta property="og:url" content="${canonical}" />`,
+        gscToken
+          ? `<meta name="google-site-verification" content="${escapeHtmlAttr(gscToken)}" />`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n    ');
+
+      const html = distIndexHtml
+        .replace('<!-- __SEO_DYNAMIC_META__ -->', dynamicTags)
+        .replace('content="/og-card.jpg"', `content="${ogImage}"`)
+        .replace('content="/og-card.jpg"', `content="${ogImage}"`);
+
+      res.type('text/html').send(html);
     });
   }
 
