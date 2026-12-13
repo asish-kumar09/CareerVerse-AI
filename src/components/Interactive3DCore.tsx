@@ -68,10 +68,10 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 122);
-    grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
-    grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.34)');
-    grad.addColorStop(0.75, 'rgba(124, 227, 255, 0.08)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    grad.addColorStop(0, 'rgba(15, 20, 25, 0.24)');
+    grad.addColorStop(0.5, 'rgba(15, 20, 25, 0.10)');
+    grad.addColorStop(0.8, 'rgba(29, 78, 216, 0.04)');
+    grad.addColorStop(1, 'rgba(15, 20, 25, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -80,71 +80,230 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/** Plain SVG architectural fallback when WebGL is unavailable */
-const WebGLFallbackSVG: React.FC<{ placementScore: number; exploded: boolean }> = ({
-  placementScore,
-  exploded,
-}) => (
-  <div
-    className="flex h-full w-full flex-col items-center justify-center p-6 text-center"
-    aria-label="CareerVerse 3D Knowledge Core schematic fallback"
-  >
-    <svg
-      viewBox="0 0 320 260"
-      className="h-52 w-64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+/** High-precision interactive architectural vector core for software WebGL / non-WebGL environments */
+const ArchitecturalCoreVector: React.FC<{
+  skills: SkillNode[];
+  placementScore: number;
+  explode: number;
+  preset: 'three-quarter' | 'side' | 'exploded' | 'rear';
+}> = ({ skills, placementScore, explode, preset }) => {
+  const [dragAngle, setDragAngle] = useState(0);
+  const dragRef = useRef<{ active: boolean; lastX: number }>({ active: false, lastX: 0 });
+
+  const presetAngle =
+    preset === 'side' ? 42 : preset === 'rear' ? 180 : preset === 'exploded' ? 24 : 0;
+  const totalAngleRad = ((presetAngle + dragAngle) * Math.PI) / 180;
+  const tiltRatio = preset === 'side' ? 0.24 : 0.42;
+  const spread = explode * 26;
+  const nodes = skills.slice(0, 6);
+
+  return (
+    <div
+      className="flex h-full w-full cursor-grab items-center justify-center select-none px-4 pb-16 pt-12 active:cursor-grabbing"
+      aria-label="Interactive Architectural Knowledge Core — drag to rotate"
+      onPointerDown={(e) => {
+        dragRef.current = { active: true, lastX: e.clientX };
+      }}
+      onPointerMove={(e) => {
+        if (!dragRef.current.active) return;
+        const dx = e.clientX - dragRef.current.lastX;
+        dragRef.current.lastX = e.clientX;
+        setDragAngle((prev) => prev + dx * 0.6);
+      }}
+      onPointerUp={() => {
+        dragRef.current.active = false;
+      }}
+      onPointerLeave={() => {
+        dragRef.current.active = false;
+      }}
     >
-      <ellipse cx="160" cy="222" rx="92" ry="14" fill="rgba(124,227,255,0.12)" />
-      <g transform={exploded ? 'translate(0,-18)' : 'translate(0,0)'}>
-        <ellipse
-          cx="160"
-          cy="118"
-          rx="84"
-          ry="34"
-          stroke="#7CE3FF"
-          strokeWidth="2"
-          strokeOpacity="0.85"
-        />
-        <ellipse
-          cx="160"
-          cy="118"
-          rx="66"
-          ry="66"
-          stroke="#3E4656"
-          strokeWidth="6"
-        />
-      </g>
-      <circle
-        cx="160"
-        cy="118"
-        r="34"
-        fill="#171B24"
-        stroke="#7CE3FF"
-        strokeWidth="2.5"
-      />
-      <text
-        x="160"
-        y="123"
-        textAnchor="middle"
-        fill="#F4F4F5"
-        fontSize="16"
-        fontWeight="600"
-        fontFamily="JetBrains Mono, monospace"
+      <svg
+        viewBox="0 0 460 320"
+        className="h-full max-h-[300px] w-full max-w-[440px]"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
       >
-        {placementScore.toFixed(0)}
-      </text>
-      <g transform={exploded ? 'translate(0,18)' : 'translate(0,0)'}>
-        <circle cx="76" cy="118" r="6" fill="#7CE3FF" />
-        <circle cx="244" cy="118" r="6" fill="#7CE3FF" />
-        <circle cx="160" cy="48" r="5" fill="#F4F4F5" />
-      </g>
-    </svg>
-    <p className="mt-2 font-mono text-xs text-[#8B8F9A]">
-      2D Hardware Schematic Fallback · WebGL Unavailable
-    </p>
-  </div>
-);
+        <defs>
+          <radialGradient id="cvStudioShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#0F1419" stopOpacity="0.16" />
+            <stop offset="65%" stopColor="#1D4ED8" stopOpacity="0.05" />
+            <stop offset="100%" stopColor="#0F1419" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="cvGraphiteCore" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+        </defs>
+
+        {/* Ground contact shadow */}
+        <ellipse cx="230" cy="274" rx={118 + explode * 16} ry="16" fill="url(#cvStudioShadow)" />
+
+        {/* Subtle architectural crosshairs */}
+        <line x1="60" y1="154" x2="400" y2="154" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3 4" />
+        <line x1="230" y1="34" x2="230" y2="262" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3 4" />
+
+        {/* Lower chassis ring (moves down on Explode) */}
+        <g transform={`translate(0, ${spread.toFixed(1)})`}>
+          <ellipse
+            cx="230"
+            cy="182"
+            rx="102"
+            ry={102 * tiltRatio}
+            stroke="#94A3B8"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+          />
+          <ellipse
+            cx="230"
+            cy="192"
+            rx="56"
+            ry={56 * tiltRatio}
+            fill="#E2E8F0"
+            stroke="#64748B"
+            strokeWidth="1.5"
+          />
+        </g>
+
+        {/* Outer Dual-Axis Precision Gimbal */}
+        <ellipse
+          cx="230"
+          cy="154"
+          rx={144 + explode * 18}
+          ry={(144 + explode * 18) * tiltRatio}
+          stroke="#1E293B"
+          strokeWidth="2.2"
+          strokeOpacity="0.82"
+        />
+        <ellipse
+          cx="230"
+          cy="154"
+          rx={124 + explode * 10}
+          ry={(124 + explode * 10) * (tiltRatio + 0.12)}
+          stroke="#1D4ED8"
+          strokeWidth="1.5"
+          strokeOpacity="0.72"
+        />
+
+        {/* Upper machined crown (moves up on Explode) */}
+        <g transform={`translate(0, ${(-spread).toFixed(1)})`}>
+          <ellipse
+            cx="230"
+            cy="118"
+            rx="62"
+            ry={62 * tiltRatio}
+            fill="#FFFFFF"
+            stroke="#334155"
+            strokeWidth="2"
+          />
+          <ellipse
+            cx="230"
+            cy="112"
+            rx="40"
+            ry={40 * tiltRatio}
+            stroke="#1D4ED8"
+            strokeWidth="1.75"
+          />
+        </g>
+
+        {/* Central Faceted Readiness Core */}
+        <polygon
+          points="230,110 268,132 268,176 230,198 192,176 192,132"
+          fill="url(#cvGraphiteCore)"
+          stroke="#0F172A"
+          strokeWidth="2"
+        />
+        <polygon
+          points="230,118 260,135 260,173 230,190 200,173 200,135"
+          fill="none"
+          stroke="#93C5FD"
+          strokeOpacity="0.45"
+          strokeWidth="1"
+        />
+        <text
+          x="230"
+          y="153"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontSize="20"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, monospace"
+        >
+          {placementScore.toFixed(0)}
+        </text>
+        <text
+          x="230"
+          y="169"
+          textAnchor="middle"
+          fill="#CBD5E1"
+          fontSize="8.5"
+          fontWeight="500"
+          fontFamily="JetBrains Mono, monospace"
+          letterSpacing="0.08em"
+        >
+          INDEX
+        </text>
+
+        {/* Live Skill Orbit Nodes */}
+        {nodes.map((skill, idx) => {
+          const theta = totalAngleRad + (idx / Math.max(1, nodes.length)) * Math.PI * 2;
+          const rx = 144 + explode * 18;
+          const ry = rx * tiltRatio;
+          const nx = 230 + Math.cos(theta) * rx;
+          const ny = 154 + Math.sin(theta) * ry + Math.sin(theta * 2) * (6 + explode * 10);
+          const strong = skill.masteryScore >= 70;
+          const shortName =
+            skill.skillName.length > 14 ? `${skill.skillName.slice(0, 12)}…` : skill.skillName;
+          const labelOffsetY = ny < 154 ? -13 : 20;
+
+          return (
+            <g key={skill.id || idx}>
+              <line
+                x1="230"
+                y1="154"
+                x2={nx}
+                y2={ny}
+                stroke={strong ? '#1D4ED8' : '#94A3B8'}
+                strokeOpacity="0.32"
+                strokeWidth="1"
+              />
+              <circle
+                cx={nx}
+                cy={ny}
+                r="7"
+                fill="#FFFFFF"
+                stroke={strong ? '#1D4ED8' : '#475569'}
+                strokeWidth="2.2"
+              />
+              <circle cx={nx} cy={ny} r="2.8" fill={strong ? '#1D4ED8' : '#64748B'} />
+              <text
+                x={nx}
+                y={ny + labelOffsetY}
+                textAnchor="middle"
+                fill="#0F1419"
+                fontSize="10"
+                fontWeight="600"
+                fontFamily="Plus Jakarta Sans, sans-serif"
+              >
+                {shortName}
+              </text>
+              <text
+                x={nx}
+                y={ny + labelOffsetY + 11}
+                textAnchor="middle"
+                fill={strong ? '#1D4ED8' : '#525C6A'}
+                fontSize="9.5"
+                fontWeight="500"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                {skill.masteryScore}%
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
 
 export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
   skills,
@@ -181,6 +340,8 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     mode,
   });
 
+  const renderOnDemandRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     stateRef.current.explodeSlider = explodeSlider;
     stateRef.current.explodeOverride = explodeOverride;
@@ -190,6 +351,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     const effectiveExplode =
       explodeOverride !== null ? explodeOverride : explodeSlider;
     setShowLabels(effectiveExplode >= 0.42);
+    renderOnDemandRef.current?.();
   }, [explodeSlider, explodeOverride, cameraPreset, skills, mode]);
 
   useEffect(() => {
@@ -197,7 +359,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     if (!mount) return;
 
     const { supported, isSoftwareGl } = detectSoftwareWebGL();
-    if (!supported) {
+    if (!supported || isSoftwareGl) {
       setWebglAvailable(false);
       return;
     }
@@ -206,12 +368,12 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     const initRect = mount.getBoundingClientRect();
     const initWidth = Math.max(280, Math.floor(initRect.width || 560));
     const initHeight = Math.max(240, Math.floor(initRect.height || 360));
-    const perf = resolveCanvasPerformance(window.innerWidth, window.devicePixelRatio, isSoftwareGl);
+    const perf = resolveCanvasPerformance(window.innerWidth, window.devicePixelRatio, false);
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -222,7 +384,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(perf.dpr);
     renderer.setSize(initWidth, initHeight, false);
     renderer.shadowMap.enabled = perf.enableShadows;
@@ -243,22 +405,30 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf1f4f9);
 
-    // Procedural Studio IBL (RoomEnvironment) on every device
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envTarget.texture;
-    pmremGenerator.dispose();
+    // Procedural Studio IBL (RoomEnvironment) on hardware GPUs; fast studio lights on software GL
+    let envTarget: THREE.WebGLRenderTarget | null = null;
+    if (!isSoftwareGl) {
+      try {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = envTarget.texture;
+        pmremGenerator.dispose();
+      } catch {
+        envTarget = null;
+      }
+    }
 
     const camera = new THREE.PerspectiveCamera(36, initWidth / initHeight, 0.1, 100);
     camera.position.set(0, 0.2, stateRef.current.mode === 'embedded' ? 7.1 : 6.4);
     camera.lookAt(0, 0.1, 0);
 
-    // 3-Point Studio Lighting: Soft warm key, cool hemisphere fill, #7CE3FF accent rim light
-    const hemiLight = new THREE.HemisphereLight(0xb5d6ff, 0x10131a, 0.9);
+    // Daylight architectural studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.45);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.1);
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.0);
     keyLight.position.set(4.5, 5.5, 4.5);
     keyLight.castShadow = perf.enableShadows;
     if (perf.enableShadows) {
@@ -275,13 +445,12 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     }
     scene.add(keyLight);
 
-    // Crisp #7CE3FF accent rim light from behind-left
-    const rimLight = new THREE.DirectionalLight(0x7ce3ff, 2.2);
+    // Subtle cobalt architectural rim light
+    const rimLight = new THREE.DirectionalLight(0x2563eb, 1.45);
     rimLight.position.set(-4.5, 2.8, -4.2);
     scene.add(rimLight);
 
-    // Subtle under-fill to define matte graphite bevels
-    const fillLight = new THREE.DirectionalLight(0x6da8c9, 0.65);
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 1.0);
     fillLight.position.set(2.5, -3.5, 2.2);
     scene.add(fillLight);
 
@@ -289,45 +458,45 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
     const bumpTex = createBrushedMetalBumpTexture();
     const shadowTex = createContactShadowTexture();
 
-    // Shared PBR materials (varied roughness >= 0.25 across adjacent parts)
+    // Shared PBR materials — Braun / Rams anodized aluminum + graphite + royal cobalt
     const matteGraphiteMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1f29,
-      roughness: 0.72,
-      metalness: 0.24,
+      color: 0x1e293b,
+      roughness: 0.56,
+      metalness: 0.32,
       bumpMap: bumpTex,
       bumpScale: 0.008,
     });
 
     const brushedTitaniumMat = new THREE.MeshStandardMaterial({
-      color: 0x3a4254,
-      roughness: 0.26,
-      metalness: 0.9,
+      color: 0x64748b,
+      roughness: 0.3,
+      metalness: 0.68,
       bumpMap: bumpTex,
       bumpScale: 0.012,
     });
 
     const darkCarbonMat = new THREE.MeshStandardMaterial({
-      color: 0x11141b,
-      roughness: 0.85,
-      metalness: 0.15,
+      color: 0x0f172a,
+      roughness: 0.72,
+      metalness: 0.22,
     });
 
     const cyanAccentMat = new THREE.MeshStandardMaterial({
-      color: 0x7ce3ff,
-      emissive: 0x3ec8f2,
-      emissiveIntensity: 0.75,
-      roughness: 0.2,
-      metalness: 0.65,
+      color: 0x1d4ed8,
+      emissive: 0x1e40af,
+      emissiveIntensity: 0.28,
+      roughness: 0.24,
+      metalness: 0.42,
     });
 
     const coreFacetMat = new THREE.MeshPhysicalMaterial({
-      color: 0x202838,
-      emissive: 0x103c52,
-      emissiveIntensity: 0.45,
-      roughness: 0.18,
-      metalness: 0.82,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.15,
+      color: 0x1e293b,
+      emissive: 0x1e3a8a,
+      emissiveIntensity: 0.2,
+      roughness: 0.22,
+      metalness: 0.62,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.18,
     });
 
     // Root assembly & 3 explodable sub-assemblies
@@ -536,10 +705,10 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       const pointerYaw = reducedMotion ? 0 : st.pointerX * 0.28 + st.dragYawOffset;
       const pointerPitch = reducedMotion ? 0 : st.pointerY * 0.18 + st.dragPitchOffset;
 
-      const dampFactor = reducedMotion ? 100 : 6.5;
+      const dampFactor = reducedMotion || isSoftwareGl ? 100 : 6.5;
       currentRotY = THREE.MathUtils.damp(
         currentRotY,
-        targetRotY + pointerYaw + (isShowcase ? 0 : ambientSpin),
+        targetRotY + pointerYaw + (isShowcase || isSoftwareGl ? 0 : ambientSpin),
         dampFactor,
         delta,
       );
@@ -549,7 +718,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       currentOffsetY = THREE.MathUtils.damp(currentOffsetY, targetOffsetY, dampFactor, delta);
       currentScale = THREE.MathUtils.damp(currentScale, targetScale, dampFactor, delta);
 
-      const floatY = reducedMotion ? 0 : Math.sin(elapsed * 1.45) * 0.08;
+      const floatY = reducedMotion || isSoftwareGl ? 0 : Math.sin(elapsed * 1.45) * 0.08;
 
       rootGroup.position.set(currentOffsetX, currentOffsetY + floatY, 0);
       rootGroup.rotation.set(currentRotX, currentRotY, 0);
@@ -560,14 +729,14 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       bottomCapAssembly.position.y = -currentExplode * 0.72;
       gimbalAssembly.rotation.z = currentExplode * 0.42;
       gimbalAssembly.scale.setScalar(1 + currentExplode * 0.24);
-      coreMesh.rotation.y = reducedMotion ? 0.3 : elapsed * 0.45;
-      coreHalo.rotation.z = reducedMotion ? 0 : -elapsed * 0.35;
+      coreMesh.rotation.y = reducedMotion || isSoftwareGl ? 0.35 : elapsed * 0.45;
+      coreHalo.rotation.z = reducedMotion || isSoftwareGl ? 0.2 : -elapsed * 0.35;
 
       // Orbiting PKG satellites spread cleanly outward when exploded
       const orbitRadius = 1.56 + currentExplode * 0.62;
       for (let i = 0; i < satellites.length; i++) {
         const sat = satellites[i];
-        const theta = sat.baseAngle + (reducedMotion ? 0 : elapsed * 0.28);
+        const theta = sat.baseAngle + (reducedMotion || isSoftwareGl ? 0.25 : elapsed * 0.28);
         sat.group.position.set(
           Math.cos(theta) * orbitRadius,
           Math.sin(theta * 2) * (0.22 + currentExplode * 0.3),
@@ -582,27 +751,15 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       renderer.render(scene, camera);
     };
 
-    // Software WebGL fence-synced pacing (prevents SwiftShader starvation)
-    function afterDraw(cb: () => void) {
-      if (disposed) return;
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (typeof gl.fenceSync === 'function') {
-        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-        gl.flush();
-        const poll = () => {
-          if (disposed) return;
-          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-          if (state === gl.UNSIGNALED) {
-            frameId = window.setTimeout(poll, 8);
-          } else {
-            if (sync) gl.deleteSync(sync);
-            frameId = window.setTimeout(cb, 80);
-          }
-        };
-        frameId = window.setTimeout(poll, 8);
-      } else {
-        frameId = window.setTimeout(cb, 90);
+    // On-demand render helper for reduced-motion & software WebGL
+    const renderStaticFrame = () => {
+      if (!disposed) {
+        applySceneFrame(0.016, 0);
       }
+    };
+
+    if (reducedMotion || isSoftwareGl) {
+      renderOnDemandRef.current = renderStaticFrame;
     }
 
     function tick() {
@@ -613,24 +770,13 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       const elapsed = (nowMs - startMs) / 1000;
       applySceneFrame(delta, elapsed);
 
-      if (reducedMotion) {
-        // Still object when reduced motion is enabled; only re-render on interaction/resize
+      if (reducedMotion || isSoftwareGl) {
+        // Render cleanly on-demand on software GL / reduced motion so main thread never starves
         return;
       }
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = window.requestAnimationFrame(tick);
-      }
+      frameId = window.requestAnimationFrame(tick);
     }
-
-    // On-demand render helper for reduced-motion mode
-    const renderStaticFrame = () => {
-      if (!disposed) {
-        applySceneFrame(0.016, 0);
-      }
-    };
 
     // Initial render
     tick();
@@ -655,7 +801,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
         );
         stateRef.current.lastClientX = e.clientX;
         stateRef.current.lastClientY = e.clientY;
-        if (reducedMotion) renderStaticFrame();
+        if (reducedMotion || isSoftwareGl) renderStaticFrame();
       }
     };
 
@@ -694,13 +840,14 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(nextPerf.dpr);
         renderer.setSize(w, h, false);
-        if (reducedMotion) renderStaticFrame();
+        renderStaticFrame();
       }
     });
     resizeObserver.observe(mount);
 
     return () => {
       disposed = true;
+      renderOnDemandRef.current = null;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       resizeObserver.disconnect();
@@ -719,7 +866,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
       coreFacetMat.dispose();
       bumpTex.dispose();
       shadowTex.dispose();
-      envTarget.dispose();
+      envTarget?.dispose();
       renderer.dispose();
 
       if (renderer.domElement.parentNode === mount) {
@@ -762,59 +909,61 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
           aria-label="Interactive 3D Knowledge Core — drag to rotate"
         />
       ) : (
-        <WebGLFallbackSVG
+        <ArchitecturalCoreVector
+          skills={skills}
           placementScore={placementScore}
-          exploded={effectiveExplode > 0.4}
+          explode={effectiveExplode}
+          preset={cameraPreset}
         />
       )}
 
       {/* Subtle top-left architectural readout (no pills, zero obstruction) */}
       {mode === 'embedded' && (
         <div className="pointer-events-none absolute left-4 top-4 flex flex-col gap-0.5">
-          <span className="font-mono text-[11px] font-medium text-[#7CE3FF]">
+          <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">
             Knowledge Graph · {skills.length} Skills
           </span>
-          <span className="text-xs text-[#8B8F9A]">
+          <span className="text-xs text-[#525C6A]">
             Drag to inspect · Readiness {placementScore.toFixed(1)}/100
           </span>
         </div>
       )}
 
-      {/* Aligned Exploded-View Layer Callouts (bounded cleanly above bottom control dock) */}
+      {/* Aligned Exploded-View Layer Callouts */}
       {showLabels && (
         <div
           aria-label="Exploded architecture labels"
           className="pointer-events-none absolute right-4 top-6 bottom-24 hidden flex-col justify-between sm:flex"
         >
           <div className="flex items-center gap-2 text-right">
-            <span className="h-px w-8 bg-[#7CE3FF]/60" />
+            <span className="h-px w-8 bg-[#1D4ED8]/45" />
             <div>
-              <p className="font-mono text-[11px] font-semibold text-[#7CE3FF]">
+              <p className="font-mono text-[11px] font-semibold text-[#1D4ED8]">
                 01. Knowledge Core
               </p>
-              <p className="text-[11px] text-[#8B8F9A]">
+              <p className="text-[11px] text-[#525C6A]">
                 Personal Knowledge Graph state
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-right">
-            <span className="h-px w-8 bg-[#7CE3FF]/60" />
+            <span className="h-px w-8 bg-[#1D4ED8]/45" />
             <div>
-              <p className="font-mono text-[11px] font-semibold text-[#7CE3FF]">
+              <p className="font-mono text-[11px] font-semibold text-[#1D4ED8]">
                 02. Skill Ring
               </p>
-              <p className="text-[11px] text-[#8B8F9A]">
+              <p className="text-[11px] text-[#525C6A]">
                 SM-2 &amp; coding mastery metrics
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-right">
-            <span className="h-px w-8 bg-[#7CE3FF]/60" />
+            <span className="h-px w-8 bg-[#1D4ED8]/45" />
             <div>
-              <p className="font-mono text-[11px] font-semibold text-[#7CE3FF]">
+              <p className="font-mono text-[11px] font-semibold text-[#1D4ED8]">
                 03. Specialist Agents
               </p>
-              <p className="text-[11px] text-[#8B8F9A]">
+              <p className="text-[11px] text-[#525C6A]">
                 10 routed domain advisors
               </p>
             </div>
@@ -822,7 +971,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
         </div>
       )}
 
-      {/* Collapsible Unified Bottom Control Dock (no backdrop-filter over WebGL) */}
+      {/* Collapsible Unified Bottom Control Dock */}
       {showControls && (
         <div className="absolute bottom-3 left-1/2 z-10 w-[min(92%,560px)] -translate-x-1/2">
           <div className="flex justify-center">
@@ -830,16 +979,16 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
               type="button"
               onClick={() => setDockCollapsed((prev) => !prev)}
               aria-expanded={!dockCollapsed}
-              className="cv-dock-3d mb-1.5 inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-medium text-[#8B8F9A] transition-colors hover:text-[#F4F4F5]"
+              className="cv-dock-3d mb-1.5 inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-medium text-[#525C6A] transition-colors hover:text-[#0F1419]"
             >
               {dockCollapsed ? (
                 <>
-                  <ChevronUp className="h-3 w-3 text-[#7CE3FF]" />
+                  <ChevronUp className="h-3 w-3 text-[#1D4ED8]" />
                   Show Controls
                 </>
               ) : (
                 <>
-                  <ChevronDown className="h-3 w-3 text-[#7CE3FF]" />
+                  <ChevronDown className="h-3 w-3 text-[#1D4ED8]" />
                   Hide Controls
                 </>
               )}
@@ -863,8 +1012,8 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
                     onClick={() => handleSetPreset(id)}
                     className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       cameraPreset === id
-                        ? 'bg-[#7CE3FF] text-[#0B0C10]'
-                        : 'text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]'
+                        ? 'bg-[#0F1419] text-white'
+                        : 'text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]'
                     }`}
                   >
                     {label}
@@ -872,8 +1021,8 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
                 ))}
               </div>
 
-              <label className="flex flex-1 min-w-[120px] items-center gap-2 text-[11px] text-[#8B8F9A]">
-                <Expand className="h-3.5 w-3.5 shrink-0 text-[#7CE3FF]" />
+              <label className="flex flex-1 min-w-[120px] items-center gap-2 text-[11px] text-[#525C6A]">
+                <Expand className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
                 <span className="whitespace-nowrap">Layers</span>
                 <input
                   type="range"
@@ -895,7 +1044,7 @@ export const Interactive3DCore: React.FC<Interactive3DCoreProps> = ({
                 type="button"
                 onClick={handleResetView}
                 aria-label="Reset 3D camera"
-                className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-[11px] font-medium text-[#8B8F9A] transition-colors hover:border-[#7CE3FF]/40 hover:text-[#F4F4F5] whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-md border border-[#CBD3DF] px-2 py-1 text-[11px] font-medium text-[#525C6A] transition-colors hover:border-[#0F1419] hover:text-[#0F1419] whitespace-nowrap"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset

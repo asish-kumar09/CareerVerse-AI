@@ -13,6 +13,7 @@ export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').notNull().unique(),
   email: text('email').notNull(),
+  passwordHash: text('password_hash'),
   displayName: text('display_name').notNull().default('Student'),
   role: text('role').notNull().default('STUDENT'), // STUDENT | MENTOR | ADMIN
   targetRole: text('target_role').notNull().default('Backend Software Engineer'),

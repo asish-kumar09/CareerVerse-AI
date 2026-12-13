@@ -128,10 +128,10 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1419]">
             Job &amp; Internship Application Pipeline
           </h1>
-          <p className="mt-1 text-sm text-[#8B8F9A]">
+          <p className="mt-1 text-sm text-[#525C6A]">
             Track every real role, assessment deadline, interview loop, and offer in one workspace.
           </p>
         </div>
@@ -141,7 +141,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
             type="button"
             onClick={handleExportCsv}
             disabled={applications.length === 0}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/12 bg-[#141821] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] disabled:opacity-45 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD3DF] bg-[#F8F9FB] px-3.5 py-2 text-xs font-medium text-[#0F1419] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] disabled:opacity-45 whitespace-nowrap shrink-0"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -160,32 +160,32 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
       {/* Pipeline Summary Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <TiltCard3D variant="prism-glare" maxTilt={7} className="rounded-xl p-4">
-          <p className="text-xs text-[#8B8F9A]">Active Opportunities</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#F4F4F5] tabular-nums">
+          <p className="text-xs text-[#525C6A]">Active Opportunities</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F1419] tabular-nums">
             {metrics.active}
           </p>
-          <p className="mt-1 text-xs text-[#8B8F9A]">{metrics.total} total tracked</p>
+          <p className="mt-1 text-xs text-[#525C6A]">{metrics.total} total tracked</p>
         </TiltCard3D>
         <TiltCard3D variant="magnetic-lift" maxTilt={7} className="rounded-xl p-4">
-          <p className="text-xs text-[#8B8F9A]">Interview Loops</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#7CE3FF] tabular-nums">
+          <p className="text-xs text-[#525C6A]">Interview Loops</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#1D4ED8] tabular-nums">
             {metrics.interviews}
           </p>
-          <p className="mt-1 text-xs text-[#8B8F9A]">{metrics.byStage.OA} in OA stage</p>
+          <p className="mt-1 text-xs text-[#525C6A]">{metrics.byStage.OA} in OA stage</p>
         </TiltCard3D>
         <TiltCard3D variant="float-depth" maxTilt={7} className="rounded-xl p-4">
-          <p className="text-xs text-[#8B8F9A]">Callback Rate</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#F4F4F5] tabular-nums">
+          <p className="text-xs text-[#525C6A]">Callback Rate</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F1419] tabular-nums">
             {metrics.responseRatePct}%
           </p>
-          <p className="mt-1 text-xs text-[#8B8F9A]">Submitted to OA/Interview</p>
+          <p className="mt-1 text-xs text-[#525C6A]">Submitted to OA/Interview</p>
         </TiltCard3D>
         <TiltCard3D variant="spring-pop" maxTilt={7} className="rounded-xl p-4">
-          <p className="text-xs text-[#8B8F9A]">Offers Received</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-emerald-300 tabular-nums">
+          <p className="text-xs text-[#525C6A]">Offers Received</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-emerald-700 tabular-nums">
             {metrics.offers}
           </p>
-          <p className="mt-1 text-xs text-[#8B8F9A]">{metrics.byStage.SAVED} saved to apply</p>
+          <p className="mt-1 text-xs text-[#525C6A]">{metrics.byStage.SAVED} saved to apply</p>
         </TiltCard3D>
       </div>
 
@@ -197,14 +197,14 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
           onSubmit={handleSubmit}
           className="cv-surface-3d rounded-xl p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <h2 className="text-sm font-semibold text-[#F4F4F5]">Log New Job Application</h2>
-            <span className="text-xs text-[#8B8F9A]">Saved automatically to your workspace</span>
+          <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-3">
+            <h2 className="text-sm font-semibold text-[#0F1419]">Log New Job Application</h2>
+            <span className="text-xs text-[#525C6A]">Saved automatically to your workspace</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-company">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-company">
                 Company
               </label>
               <input
@@ -214,12 +214,12 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="e.g., Stripe, Google, Figma"
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-role">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-role">
                 Role Title
               </label>
               <input
@@ -229,19 +229,19 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="e.g., Software Engineer Intern"
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-stage">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-stage">
                 Current Stage
               </label>
               <select
                 id="app-stage"
                 value={stage}
                 onChange={(e) => setStage(e.target.value as ApplicationStage)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               >
                 {APPLICATION_STAGES.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -252,7 +252,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-date">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-date">
                 Next Deadline / Interview
               </label>
               <input
@@ -260,12 +260,12 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 type="date"
                 value={nextActionDate}
                 onChange={(e) => setNextActionDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-location">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-location">
                 Location
               </label>
               <input
@@ -274,12 +274,12 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Remote / Bengaluru / NYC"
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-comp">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-comp">
                 Compensation
               </label>
               <input
@@ -288,12 +288,12 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 value={compensation}
                 onChange={(e) => setCompensation(e.target.value)}
                 placeholder="e.g., $130k / ₹24 LPA"
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-url">
+              <label className="block text-xs font-medium text-[#334155]" htmlFor="app-url">
                 Job Posting URL (optional)
               </label>
               <input
@@ -302,13 +302,13 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 value={jobUrl}
                 onChange={(e) => setJobUrl(e.target.value)}
                 placeholder="https://company.com/careers/role"
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="app-notes">
+            <label className="block text-xs font-medium text-[#334155]" htmlFor="app-notes">
               Prep Notes &amp; Referral Context
             </label>
             <textarea
@@ -317,17 +317,17 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Recruiter contact, tech stack focus, interview topics to review..."
-              className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
 
-          {formError && <p className="text-xs font-medium text-rose-300">{formError}</p>}
+          {formError && <p className="text-xs font-medium text-rose-700">{formError}</p>}
 
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="rounded-lg border border-white/12 px-3.5 py-2 text-xs font-medium text-[#8B8F9A] hover:text-[#F4F4F5]"
+              className="rounded-lg border border-[#CBD3DF] px-3.5 py-2 text-xs font-medium text-[#525C6A] hover:text-[#0F1419]"
             >
               Cancel
             </button>
@@ -344,26 +344,26 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
       {/* Search + View Toggle Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative min-w-[240px] flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8B8F9A]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#525C6A]" />
           <input
             type="text"
             aria-label="Filter applications by company, role, or notes"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search company, role, location, or notes..."
-            className="w-full rounded-lg border border-white/10 bg-[#12151C] py-2 pl-9 pr-3 text-xs text-[#F4F4F5] placeholder:text-[#8B8F9A] focus:border-[#7CE3FF] focus:outline-none"
+            className="w-full rounded-lg border border-[#E2E6ED] bg-white py-2 pl-9 pr-3 text-xs text-[#0F1419] placeholder:text-[#525C6A] focus:border-[#1D4ED8] focus:outline-none"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg bg-[#141821] p-1">
+          <div className="flex items-center gap-1 rounded-lg bg-[#F8F9FB] p-1">
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
                 viewMode === 'kanban'
-                  ? 'bg-[#1D2230] text-[#F4F4F5]'
-                  : 'text-[#8B8F9A] hover:text-[#F4F4F5]'
+                  ? 'bg-white shadow-xs text-[#0F1419]'
+                  : 'text-[#525C6A] hover:text-[#0F1419]'
               }`}
             >
               <Columns3 className="h-3.5 w-3.5" />
@@ -374,8 +374,8 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
               onClick={() => setViewMode('table')}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
                 viewMode === 'table'
-                  ? 'bg-[#1D2230] text-[#F4F4F5]'
-                  : 'text-[#8B8F9A] hover:text-[#F4F4F5]'
+                  ? 'bg-white shadow-xs text-[#0F1419]'
+                  : 'text-[#525C6A] hover:text-[#0F1419]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -388,7 +388,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
               aria-label="Filter by stage"
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value as 'ALL' | ApplicationStage)}
-              className="rounded-lg border border-white/10 bg-[#12151C] px-3 py-1.5 text-xs text-[#F4F4F5]"
+              className="rounded-lg border border-[#E2E6ED] bg-white px-3 py-1.5 text-xs text-[#0F1419]"
             >
               <option value="ALL">All Stages</option>
               {APPLICATION_STAGES.map((st) => (
@@ -404,11 +404,11 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
       {/* Empty State */}
       {applications.length === 0 ? (
         <div className="cv-surface-3d rounded-2xl p-10 text-center">
-          <Briefcase className="mx-auto h-7 w-7 text-[#7CE3FF]" />
-          <h2 className="mt-3 text-base font-semibold text-[#F4F4F5]">
+          <Briefcase className="mx-auto h-7 w-7 text-[#1D4ED8]" />
+          <h2 className="mt-3 text-base font-semibold text-[#0F1419]">
             No applications tracked yet
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-xs text-[#8B8F9A]">
+          <p className="mx-auto mt-1 max-w-md text-xs text-[#525C6A]">
             Add your first internship or full-time role to track online assessments, interview dates, referrals, and offers.
           </p>
           <button
@@ -428,11 +428,11 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
             return (
               <div
                 key={col.id}
-                className="flex flex-col rounded-xl border border-white/10 bg-[#0E1016] p-3.5"
+                className="flex flex-col rounded-xl border border-[#E2E6ED] bg-[#F1F3F7] p-3.5"
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                  <h2 className="text-xs font-semibold text-[#F4F4F5]">{col.label}</h2>
-                  <span className="font-mono text-xs text-[#8B8F9A] tabular-nums">
+                <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-2.5">
+                  <h2 className="text-xs font-semibold text-[#0F1419]">{col.label}</h2>
+                  <span className="font-mono text-xs text-[#525C6A] tabular-nums">
                     {colApps.length}
                   </span>
                 </div>
@@ -446,55 +446,58 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                         layout
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="rounded-lg border border-white/10 bg-[#141821] p-3.5 space-y-2"
+                        className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3.5 space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#F4F4F5]">
+                            <p className="truncate text-sm font-semibold text-[#0F1419]">
                               {app.company}
                             </p>
-                            <p className="text-xs text-[#C5C9D3]">{app.role}</p>
+                            <p className="text-xs text-[#334155]">{app.role}</p>
                           </div>
                           <button
                             type="button"
                             aria-label={`Delete ${app.company} application`}
                             onClick={() => onDeleteApplication(app.id)}
-                            className="rounded p-1 text-[#8B8F9A] hover:bg-rose-500/15 hover:text-rose-300"
+                            className="rounded p-1 text-[#525C6A] hover:bg-rose-50 hover:text-rose-700"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#8B8F9A]">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#525C6A]">
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="h-3 w-3" />
                             {app.location}
                           </span>
-                          <span className="font-mono text-[#7CE3FF]">{app.compensation}</span>
+                          <span className="font-mono text-[#1D4ED8]">{app.compensation}</span>
                         </div>
 
                         {app.nextActionDate && (
-                          <p className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                          <p className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700">
                             <Calendar className="h-3 w-3" />
                             Next: {app.nextActionDate}
                           </p>
                         )}
 
                         {app.notes && (
-                          <p className="text-xs leading-relaxed text-[#8B8F9A]">{app.notes}</p>
+                          <p className="text-xs leading-relaxed text-[#525C6A]">{app.notes}</p>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E6ED] pt-2">
                           {next ? (
                             <button
                               type="button"
                               onClick={() => onUpdateStage(app.id, next)}
-                              className="rounded-md border border-[#7CE3FF]/35 bg-[#7CE3FF]/10 px-2 py-1 text-[11px] font-medium text-[#7CE3FF] hover:bg-[#7CE3FF]/20"
+                              className="rounded-md border border-[#1D4ED8]/35 bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-medium text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap"
                             >
-                              Move to {APPLICATION_STAGES.find((s) => s.id === next)?.label}
+                              Move to{' '}
+                              {next === 'OA'
+                                ? 'OA'
+                                : APPLICATION_STAGES.find((s) => s.id === next)?.label}
                             </button>
                           ) : (
-                            <span className="text-[11px] font-medium text-emerald-300">
+                            <span className="text-[11px] font-medium text-emerald-700">
                               Offer stage
                             </span>
                           )}
@@ -505,7 +508,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`Open ${app.company} job link`}
-                              className="inline-flex items-center gap-1 text-[11px] text-[#8B8F9A] hover:text-[#F4F4F5]"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#525C6A] hover:text-[#0F1419]"
                             >
                               Link
                               <ExternalLink className="h-3 w-3" />
@@ -516,7 +519,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                     );
                   })}
                   {colApps.length === 0 && (
-                    <p className="py-6 text-center text-xs text-[#8B8F9A]">Empty</p>
+                    <p className="py-6 text-center text-xs text-[#525C6A]">Empty</p>
                   )}
                 </div>
               </div>
@@ -528,7 +531,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
         <div className="cv-surface-3d overflow-x-auto rounded-xl p-4">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[#8B8F9A]">
+              <tr className="border-b border-[#E2E6ED] text-[#525C6A]">
                 <th className="py-2.5 pr-4 font-medium">Company &amp; Role</th>
                 <th className="py-2.5 px-3 font-medium">Location</th>
                 <th className="py-2.5 px-3 font-medium">Compensation</th>
@@ -538,15 +541,15 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 <th className="py-2.5 pl-3 text-right font-medium">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/8">
+            <tbody className="divide-y divide-[#E2E6ED]">
               {filtered.map((app) => (
-                <tr key={app.id} className="hover:bg-white/[0.02]">
+                <tr key={app.id} className="hover:bg-[#F8F9FB]">
                   <td className="py-3 pr-4">
-                    <p className="font-semibold text-[#F4F4F5]">{app.company}</p>
-                    <p className="text-[#8B8F9A]">{app.role}</p>
+                    <p className="font-semibold text-[#0F1419]">{app.company}</p>
+                    <p className="text-[#525C6A]">{app.role}</p>
                   </td>
-                  <td className="py-3 px-3 text-[#C5C9D3]">{app.location}</td>
-                  <td className="py-3 px-3 font-mono text-[#7CE3FF] tabular-nums">
+                  <td className="py-3 px-3 text-[#334155]">{app.location}</td>
+                  <td className="py-3 px-3 font-mono text-[#1D4ED8] tabular-nums">
                     {app.compensation}
                   </td>
                   <td className="py-3 px-3">
@@ -556,7 +559,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                       onChange={(e) =>
                         onUpdateStage(app.id, e.target.value as ApplicationStage)
                       }
-                      className="rounded-md border border-white/12 bg-[#0B0C10] px-2 py-1 text-xs text-[#F4F4F5]"
+                      className="rounded-md border border-[#CBD3DF] bg-[#F8F9FB] px-2 py-1 text-xs text-[#0F1419]"
                     >
                       {APPLICATION_STAGES.map((st) => (
                         <option key={st.id} value={st.id}>
@@ -565,7 +568,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                       ))}
                     </select>
                   </td>
-                  <td className="py-3 px-3 font-mono text-[#C5C9D3] tabular-nums">
+                  <td className="py-3 px-3 font-mono text-[#334155] tabular-nums">
                     {app.nextActionDate || '—'}
                   </td>
                   <td className="py-3 px-3 max-w-xs">
@@ -575,7 +578,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                       defaultValue={app.notes}
                       onBlur={(e) => onUpdateNotes(app.id, e.target.value)}
                       placeholder="Add prep note..."
-                      className="w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-xs text-[#C5C9D3] hover:border-white/10 focus:border-[#7CE3FF] focus:bg-[#0B0C10] focus:outline-none"
+                      className="w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-xs text-[#334155] hover:border-[#E2E6ED] focus:border-[#1D4ED8] focus:bg-[#F8F9FB] focus:outline-none"
                     />
                   </td>
                   <td className="py-3 pl-3 text-right">
@@ -583,7 +586,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                       type="button"
                       aria-label={`Delete ${app.company} application`}
                       onClick={() => onDeleteApplication(app.id)}
-                      className="rounded p-1.5 text-[#8B8F9A] hover:bg-rose-500/15 hover:text-rose-300"
+                      className="rounded p-1.5 text-[#525C6A] hover:bg-rose-50 hover:text-rose-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

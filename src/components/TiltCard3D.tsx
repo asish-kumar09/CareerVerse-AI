@@ -43,7 +43,7 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
   const shiftX = useSpring(rawShiftX, { stiffness: 260, damping: 24 });
   const shiftY = useSpring(rawShiftY, { stiffness: 260, damping: 24 });
 
-  const prismBackground = useMotionTemplate`radial-gradient(240px circle at ${glareX}% ${glareY}%, rgba(124, 227, 255, 0.18), rgba(124, 227, 255, 0.04) 45%, transparent 75%)`;
+  const prismBackground = useMotionTemplate`radial-gradient(240px circle at ${glareX}% ${glareY}%, rgba(29, 78, 216, 0.05), transparent 70%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion) return;
@@ -57,23 +57,14 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
     const nx = px * 2 - 1;
     const ny = py * 2 - 1;
 
-    const effectiveMax =
-      variant === 'float-depth' ? maxTilt + 2.5 : variant === 'spring-pop' ? maxTilt + 1.5 : maxTilt;
+    const effectiveMax = Math.min(3.5, maxTilt * 0.45);
     const { tiltX, tiltY } = computePointerTilt(nx, ny, effectiveMax);
 
     rawRotateX.set(tiltX);
     rawRotateY.set(tiltY);
     glareX.set(px * 100);
     glareY.set(py * 100);
-
-    if (variant === 'magnetic-lift') {
-      rawShiftX.set(nx * 5);
-      rawShiftY.set(ny * 4 - 3);
-    } else if (variant === 'float-depth') {
-      rawShiftY.set(-5);
-    } else {
-      rawShiftY.set(-2.5);
-    }
+    rawShiftY.set(-1.5);
   };
 
   const handlePointerEnter = () => {
@@ -88,15 +79,6 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
     rawShiftY.set(0);
   };
 
-  const hoverScale =
-    prefersReducedMotion
-      ? 1
-      : variant === 'spring-pop'
-        ? 1.028
-        : variant === 'float-depth'
-          ? 1.02
-          : 1.012;
-
   return (
     <motion.div
       ref={ref}
@@ -104,27 +86,23 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      whileHover={{ scale: hoverScale }}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
       style={{
         transformPerspective: 1100,
         rotateX: prefersReducedMotion ? 0 : rotateX,
         rotateY: prefersReducedMotion ? 0 : rotateY,
         x: prefersReducedMotion ? 0 : shiftX,
         y: prefersReducedMotion ? 0 : shiftY,
-        transformStyle: 'preserve-3d',
       }}
       className={`cv-surface-3d relative overflow-hidden transition-colors duration-200 ${
-        hovered ? 'border-[#7CE3FF]/45' : ''
+        hovered ? 'border-[#CBD3DF]' : ''
       } ${className}`}
     >
-      {/* Dynamic cursor-tracking specular 3D sheen */}
       {!prefersReducedMotion && (
         <motion.div
           aria-hidden="true"
           style={{ background: prismBackground }}
           animate={{ opacity: hovered ? 1 : 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.18 }}
           className="pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
         />
       )}

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Award, Download, Loader2, Mic, MicOff, Play, Send } from 'lucide-react';
 import {
   CartesianGrid,
@@ -14,6 +15,11 @@ import {
   analyzeSpeechMetrics,
   buildInterviewReportMarkdown,
 } from '../utils/careerverse-engine.ts';
+import {
+  MotionStaggerGroup,
+  MotionStaggerItem,
+  STUDIO_EASE,
+} from './MotionPrimitives.tsx';
 import type {
   InterviewTurn,
   KnowledgeDelta,
@@ -54,6 +60,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
   onSaveInterview,
   onApplyDeltas,
 }) => {
+  const reducedMotion = useReducedMotion();
   const [roundType, setRoundType] = useState<RoundType>('System Design');
   const [targetRole, setTargetRole] = useState(workspace.profile.targetRole);
   const [mode, setMode] = useState<'TEXT' | 'VOICE'>('VOICE');
@@ -286,25 +293,25 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
+    <MotionStaggerGroup className="space-y-6">
+      <MotionStaggerItem>
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F1419]">
           Mock Interviewer (Voice &amp; Text)
         </h1>
-        <p className="mt-1 text-sm text-[#C5C9D3]">
+        <p className="mt-1 text-sm text-[#334155]">
           Adaptive turn-by-turn technical, DSA, system design, and behavioral rounds with live WPM, filler-word tracking, and rubric scoring.
         </p>
-      </div>
+      </MotionStaggerItem>
 
       {/* Round Configuration Bar */}
-      <div className="grid grid-cols-1 gap-4 cv-surface-3d rounded-xl p-5 sm:grid-cols-12 sm:items-end">
+      <MotionStaggerItem className="grid grid-cols-1 gap-4 cv-surface-3d rounded-xl p-5 sm:grid-cols-12 sm:items-end">
         <div className="sm:col-span-3">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Round Type</label>
+          <label className="block text-xs font-medium text-[#334155]">Round Type</label>
           <select
             value={roundType}
             disabled={inSession}
             onChange={(e) => setRoundType(e.target.value as RoundType)}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-sm text-[#F4F4F5]"
+            className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-sm text-[#0F1419]"
           >
             <option value="System Design">System Design</option>
             <option value="Technical">Technical</option>
@@ -314,18 +321,18 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
           </select>
         </div>
         <div className="sm:col-span-4">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Target Role</label>
+          <label className="block text-xs font-medium text-[#334155]">Target Role</label>
           <input
             type="text"
             disabled={inSession}
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-[#F4F4F5]"
+            className="mt-1 w-full rounded-lg border border-[#E2E6ED] px-3 py-2 text-sm text-[#0F1419]"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Mode</label>
-          <div className="mt-1 flex rounded-lg bg-[#171B24] p-1">
+          <label className="block text-xs font-medium text-[#334155]">Mode</label>
+          <div className="mt-1 flex rounded-lg bg-[#F8F9FB] p-1">
             {(['VOICE', 'TEXT'] as const).map((m) => (
               <button
                 key={m}
@@ -333,7 +340,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                 disabled={inSession}
                 onClick={() => setMode(m)}
                 className={`flex-1 rounded-md py-1 text-xs font-medium ${
-                  mode === m ? 'bg-[#12151C] text-[#F4F4F5] shadow-xs' : 'text-[#C5C9D3]'
+                  mode === m ? 'bg-white text-[#0F1419] shadow-xs' : 'text-[#334155]'
                 }`}
               >
                 {m}
@@ -347,7 +354,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
               type="button"
               disabled={loading}
               onClick={handleStartRound}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium disabled:opacity-50 whitespace-nowrap"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
               Start Interview
@@ -364,23 +371,23 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
             </button>
           )}
         </div>
-      </div>
+      </MotionStaggerItem>
 
       {error && (
-        <p className="rounded-lg border border-rose-500/30 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-300">
+        <p className="rounded-lg border border-rose-200 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-700">
           {error}
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <MotionStaggerItem className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Live Interview Room */}
         <section className="flex flex-col cv-surface-3d rounded-xl lg:col-span-7">
-          <div className="border-b border-white/8 px-6 py-4">
+          <div className="border-b border-[#E2E6ED] px-6 py-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#F4F4F5]">
+              <h2 className="text-base font-semibold text-[#0F1419]">
                 {inSession ? `Live ${roundType} Session` : 'Interview Room'}
               </h2>
-              <span className="font-mono text-xs text-[#8B8F9A] tabular-nums">
+              <span className="font-mono text-xs text-[#525C6A] tabular-nums">
                 Est. {liveMetrics.wpm} WPM · {liveMetrics.fillerWords} fillers · {liveMetrics.pacingAssessment}
               </span>
             </div>
@@ -389,21 +396,27 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
           <div className="min-h-[320px] flex-1 space-y-4 overflow-y-auto p-6">
             {activeTranscript.length === 0 ? (
               <div className="py-12 text-center">
-                <p className="text-sm font-medium text-[#C5C9D3]">
+                <p className="text-sm font-medium text-[#334155]">
                   Select a round type and click &ldquo;Start Interview&rdquo; to begin.
                 </p>
-                <p className="mt-1 text-xs text-[#8B8F9A]">
+                <p className="mt-1 text-xs text-[#525C6A]">
                   The AI Interviewer asks one adaptive question at a time and updates your Placement EWMA score when finished.
                 </p>
               </div>
             ) : (
               activeTranscript.map((turn, idx) => (
-                <div key={idx} className="space-y-1">
-                  <p className="text-xs font-semibold text-[#8B8F9A]">
+                <motion.div
+                  key={`${turn.timestamp}-${idx}`}
+                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, ease: STUDIO_EASE }}
+                  className="space-y-1"
+                >
+                  <p className="text-xs font-semibold text-[#525C6A]">
                     {turn.speaker === 'interviewer' ? 'Senior Staff Interviewer' : workspace.profile.displayName}
                   </p>
                   {turn.liveHint && (
-                    <p className="text-xs italic text-[#7CE3FF]">
+                    <p className="text-xs italic text-[#1D4ED8]">
                       Coach observation: {turn.liveHint}
                     </p>
                   )}
@@ -411,24 +424,24 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                     className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
                       turn.speaker === 'candidate'
                         ? 'cv-btn-3d '
-                        : 'border border-white/10 bg-[#0F1218] text-[#F4F4F5]'
+                        : 'border border-[#E2E6ED] bg-[#F8F9FB] text-[#0F1419]'
                     }`}
                   >
                     {turn.text}
                   </div>
-                </div>
+                </motion.div>
               ))
             )}
           </div>
 
           {inSession && (
-            <form onSubmit={handleSubmitAnswer} className="border-t border-white/10 p-4 space-y-3">
+            <form onSubmit={handleSubmitAnswer} className="border-t border-[#E2E6ED] p-4 space-y-3">
               <textarea
                 rows={3}
                 value={answerDraft}
                 onChange={(e) => setAnswerDraft(e.target.value)}
                 placeholder="Speak using the microphone or type your structured answer..."
-                className="w-full rounded-lg border border-white/10 px-3.5 py-2.5 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="w-full rounded-lg border border-[#E2E6ED] px-3.5 py-2.5 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
               <div className="flex items-center justify-between gap-2">
                 <button
@@ -436,8 +449,8 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                   onClick={toggleVoiceCapture}
                   className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
                     recording
-                      ? 'border-rose-500/35 bg-rose-500/12 text-rose-300'
-                      : 'border-white/10 bg-[#12151C] text-[#C5C9D3] hover:border-[#7CE3FF]/45'
+                      ? 'border-rose-500/35 bg-rose-500/12 text-rose-700'
+                      : 'border-[#E2E6ED] bg-white text-[#334155] hover:border-[#1D4ED8]/45'
                   }`}
                 >
                   {recording ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
@@ -446,7 +459,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                 <button
                   type="submit"
                   disabled={loading || !answerDraft.trim()}
-                  className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium  hover:bg-[#9CEBFF] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium disabled:opacity-50"
                 >
                   {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                   Submit Answer
@@ -458,18 +471,26 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
 
         {/* Right: Rubric Scorecard & Past Rounds */}
         <div className="space-y-6 lg:col-span-5">
-          {latestEvaluation && (
-            <section className="cv-surface-3d rounded-xl p-6 space-y-4">
-              <div className="flex items-start justify-between border-b border-white/8 pb-4">
+          <AnimatePresence mode="wait">
+            {latestEvaluation && (
+              <motion.section
+                key={latestEvaluation.id}
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.26, ease: STUDIO_EASE }}
+                className="cv-surface-3d rounded-xl p-6 space-y-4"
+              >
+              <div className="flex items-start justify-between border-b border-[#E2E6ED] pb-4">
                 <div>
-                  <p className="text-xs text-[#8B8F9A]">
+                  <p className="text-xs text-[#525C6A]">
                     {latestEvaluation.roundType} · {latestEvaluation.mode} · {latestEvaluation.wpm} WPM
                   </p>
-                  <h2 className="mt-0.5 text-base font-semibold text-[#F4F4F5]">
+                  <h2 className="mt-0.5 text-base font-semibold text-[#0F1419]">
                     Latest Rubric Scorecard
                   </h2>
                 </div>
-                <span className="font-mono text-3xl font-bold text-[#7CE3FF] tabular-nums">
+                <span className="font-mono text-3xl font-bold text-[#1D4ED8] tabular-nums">
                   {latestEvaluation.overallScore}
                 </span>
               </div>
@@ -481,32 +502,32 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                   ['Confidence', latestEvaluation.confidenceScore],
                   ['STAR Structure', latestEvaluation.starScore],
                 ].map(([label, score]) => (
-                  <div key={String(label)} className="rounded-lg bg-[#0F1218] p-3">
-                    <p className="text-[#8B8F9A]">{label}</p>
-                    <p className="mt-1 font-mono text-base font-semibold text-[#F4F4F5] tabular-nums">
+                  <div key={String(label)} className="rounded-lg bg-[#F8F9FB] p-3">
+                    <p className="text-[#525C6A]">{label}</p>
+                    <p className="mt-1 font-mono text-base font-semibold text-[#0F1419] tabular-nums">
                       {score}/100
                     </p>
                   </div>
                 ))}
               </div>
 
-              <p className="text-sm leading-relaxed text-[#C5C9D3]">
+              <p className="text-sm leading-relaxed text-[#334155]">
                 {latestEvaluation.feedbackSummary}
               </p>
 
               {(latestEvaluation.strengths.length > 0 || latestEvaluation.weaknesses.length > 0) && (
-                <div className="grid grid-cols-1 gap-3 border-t border-white/8 pt-3 text-xs sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 border-t border-[#E2E6ED] pt-3 text-xs sm:grid-cols-2">
                   <div>
-                    <p className="font-semibold text-emerald-300">Strengths</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#C5C9D3]">
+                    <p className="font-semibold text-emerald-700">Strengths</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#334155]">
                       {latestEvaluation.strengths.map((s, i) => (
                         <li key={i}>{s}</li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <p className="font-semibold text-amber-300">Focus Areas</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#C5C9D3]">
+                    <p className="font-semibold text-amber-700">Focus Areas</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#334155]">
                       {latestEvaluation.weaknesses.map((w, i) => (
                         <li key={i}>{w}</li>
                       ))}
@@ -515,17 +536,17 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3">
-                <p className="text-xs text-[#8B8F9A]">
-                  Speech: <span className="font-mono font-semibold text-[#F4F4F5]">{latestEvaluation.wpm} WPM</span> ·{' '}
-                  <span className="font-mono font-semibold text-[#F4F4F5]">{latestEvaluation.fillerWords}</span> fillers
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E6ED] pt-3">
+                <p className="text-xs text-[#525C6A]">
+                  Speech: <span className="font-mono font-semibold text-[#0F1419]">{latestEvaluation.wpm} WPM</span> ·{' '}
+                  <span className="font-mono font-semibold text-[#0F1419]">{latestEvaluation.fillerWords}</span> fillers
                 </p>
                 <div className="flex items-center gap-2">
                   {latestEvaluation.transcript.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setShowSavedTranscript((s) => !s)}
-                      className="rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-[#C5C9D3] hover:border-white/25"
+                      className="rounded-lg border border-[#E2E6ED] px-2.5 py-1 text-xs font-medium text-[#334155] hover:border-[#94A3B8]"
                     >
                       {showSavedTranscript ? 'Hide Transcript' : 'Transcript'}
                     </button>
@@ -533,7 +554,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownloadReport(latestEvaluation)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-[#7CE3FF] hover:border-[#7CE3FF]/45 hover:bg-[#7CE3FF]/12"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E6ED] px-2.5 py-1 text-xs font-medium text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#EEF2FF]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Export Report
@@ -541,34 +562,44 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                 </div>
               </div>
 
-              {showSavedTranscript && latestEvaluation.transcript.length > 0 && (
-                <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-white/8 bg-[#0F1218] p-3 text-xs">
-                  {latestEvaluation.transcript.map((turn, i) => (
-                    <div key={i}>
-                      <span className="font-semibold text-[#F4F4F5]">
-                        {turn.speaker === 'interviewer' ? 'Interviewer: ' : 'Candidate: '}
-                      </span>
-                      <span className="text-[#C5C9D3]">{turn.text}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+              <AnimatePresence initial={false}>
+                {showSavedTranscript && latestEvaluation.transcript.length > 0 && (
+                  <motion.div
+                    key="saved-transcript"
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: STUDIO_EASE }}
+                    className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3 text-xs"
+                  >
+                    {latestEvaluation.transcript.map((turn, i) => (
+                      <div key={i}>
+                        <span className="font-semibold text-[#0F1419]">
+                          {turn.speaker === 'interviewer' ? 'Interviewer: ' : 'Candidate: '}
+                        </span>
+                        <span className="text-[#334155]">{turn.text}</span>
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              </motion.section>
+            )}
+          </AnimatePresence>
 
           {trendData.length >= 2 && (
             <section className="cv-surface-3d rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-[#F4F4F5]">Interview Score Trajectory</h2>
+              <h2 className="text-sm font-semibold text-[#0F1419]">Interview Score Trajectory</h2>
               <div className="mt-3 h-40 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trendData} margin={{ top: 6, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(244,244,245,0.12)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E6ED" vertical={false} />
                     <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fill: '#64748B', fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
                         borderRadius: '8px',
-                        border: '1px solid rgba(124,227,255,0.28)', backgroundColor: '#12151C', color: '#F4F4F5',
+                        border: '1px solid #CBD3DF', backgroundColor: '#FFFFFF', color: '#0F1419',
                         fontSize: '12px',
                       }}
                     />
@@ -576,7 +607,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                       type="monotone"
                       dataKey="overall"
                       name="Overall"
-                      stroke="#7CE3FF"
+                      stroke="#1D4ED8"
                       strokeWidth={2}
                       dot={{ r: 3 }}
                     />
@@ -587,10 +618,10 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
           )}
 
           <section className="cv-surface-3d rounded-xl p-6">
-            <h2 className="text-sm font-semibold text-[#F4F4F5]">
+            <h2 className="text-sm font-semibold text-[#0F1419]">
               Interview History ({workspace.interviews.length})
             </h2>
-            <div className="mt-3 divide-y divide-white/8">
+            <div className="mt-3 divide-y divide-[#E2E6ED]">
               {workspace.interviews.map((item) => (
                 <button
                   key={item.id}
@@ -599,13 +630,13 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
                     setLatestEvaluation(item);
                     setShowSavedTranscript(false);
                   }}
-                  className="flex w-full items-center justify-between py-2.5 text-left hover:text-[#7CE3FF]"
+                  className="flex w-full items-center justify-between py-2.5 text-left hover:text-[#1D4ED8]"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-[#F4F4F5]">{item.roundType}</p>
-                    <p className="text-xs text-[#8B8F9A]">{item.targetRole} · {item.mode}</p>
+                    <p className="text-xs font-semibold text-[#0F1419]">{item.roundType}</p>
+                    <p className="text-xs text-[#525C6A]">{item.targetRole} · {item.mode}</p>
                   </div>
-                  <span className="font-mono text-sm font-semibold text-[#F4F4F5] tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-[#0F1419] tabular-nums">
                     {item.overallScore}/100
                   </span>
                 </button>
@@ -613,7 +644,7 @@ export const MockInterviewView: React.FC<MockInterviewViewProps> = ({
             </div>
           </section>
         </div>
-      </div>
-    </div>
+      </MotionStaggerItem>
+    </MotionStaggerGroup>
   );
 };

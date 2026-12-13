@@ -200,11 +200,50 @@ export function PinkParticleOrb({ enabled }: PinkParticleOrbProps) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     let rafId = 0;
+    let timeoutId = 0;
+    let disposed = false;
     let rotY = 0.5;
     let rotX = 0.28;
     let lastTs = performance.now();
 
+    const isSoftwareRenderer = (() => {
+      try {
+        const probe = document.createElement('canvas');
+        const gl =
+          (probe.getContext('webgl2') as WebGL2RenderingContext | null) ||
+          (probe.getContext('webgl') as WebGLRenderingContext | null);
+        if (!gl) return true;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param) || '');
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
+
+    const scheduleNext = (drawMs: number) => {
+      if (disposed || prefersReducedMotion || isSoftwareRenderer) return;
+      if (drawMs > 10) {
+        const breatherMs = Math.min(160, Math.round(drawMs * 5));
+        timeoutId = window.setTimeout(() => {
+          if (!disposed) {
+            rafId = window.requestAnimationFrame(drawFrame);
+          }
+        }, breatherMs);
+      } else {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
     const drawFrame = (now: number) => {
+      if (disposed) return;
+      if (document.hidden) {
+        scheduleNext(30);
+        return;
+      }
+      const frameStart = performance.now();
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
       const timeSec = now / 1000;
@@ -295,15 +334,16 @@ export function PinkParticleOrb({ enabled }: PinkParticleOrbProps) {
         ctx.fill();
       }
 
-      if (!prefersReducedMotion) {
-        rafId = window.requestAnimationFrame(drawFrame);
-      }
+      const drawMs = performance.now() - frameStart;
+      scheduleNext(drawMs);
     };
 
     rafId = window.requestAnimationFrame(drawFrame);
 
     return () => {
+      disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (timeoutId) window.clearTimeout(timeoutId);
     };
   }, [enabled, particles, prefersReducedMotion]);
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   BookOpen,
@@ -12,7 +12,7 @@ import {
   FileText,
   Layers,
   LayoutDashboard,
-  LogIn,
+  Loader2,
   LogOut,
   Menu,
   MessageSquare,
@@ -25,13 +25,18 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase.ts';
-import { createSeedWorkspace, STUDENT_AVATAR_URL } from './data/seedWorkspace.ts';
+import {
+  auth,
+  authFetch,
+  fetchServerSession,
+  logOut,
+  type AppAuthUser,
+} from './lib/firebase.ts';
+import { createSeedWorkspace } from './data/seedWorkspace.ts';
 import {
   applyKnowledgeDeltas,
   calculateHeuristicPlacementScore,
   computeSM2Review,
-  FREE_TIER_LIMITS,
   type PlacementCalculationInput,
 } from './utils/careerverse-engine.ts';
 import {
@@ -60,6 +65,8 @@ import type {
   TaskPriority,
   WorkspaceState,
 } from './types/careerverse.ts';
+import { LandingHomePage } from './components/LandingHomePage.tsx';
+import { AuthGateModal } from './components/AuthGateModal.tsx';
 import { OverviewHub } from './components/OverviewHub.tsx';
 import { ApplicationTrackerView } from './components/ApplicationTrackerView.tsx';
 import { SpatialShowcaseView } from './components/SpatialShowcaseView.tsx';
@@ -79,16 +86,22 @@ import {
 } from './components/WorkspaceModals.tsx';
 import { GlobalFocusBar } from './components/GlobalFocusBar.tsx';
 import { PinkParticleOrb } from './components/PinkParticleOrb.tsx';
+import { FirstRunOnboardingModal } from './components/WorkspaceOnboardingExperience.tsx';
 import { getModuleMotionPreset } from './utils/motion-presets.ts';
+import {
+  createDefaultJourneyMeta,
+  type UserJourneyMeta,
+} from './utils/onboarding-billing.ts';
 
-const LOCAL_STORAGE_KEY = 'careerverse_ai_workspace_v1';
+const STORAGE_PREFIX = 'careerverse_ai_ws_v2_';
+const JOURNEY_PREFIX = 'careerverse_ai_journey_v1_';
 
 const NAV_GROUPS: {
   group: string;
   items: { id: ModuleId; label: string; icon: React.ComponentType<{ className?: string }> }[];
 }[] = [
   {
-    group: 'Core Workspace',
+    group: '01 · Daily Execution',
     items: [
       { id: 'overview', label: 'Daily Command', icon: LayoutDashboard },
       { id: 'applications', label: 'Job Applications', icon: Briefcase },
@@ -97,14 +110,14 @@ const NAV_GROUPS: {
     ],
   },
   {
-    group: 'Study & Code',
+    group: '02 · Learn & Practice',
     items: [
       { id: 'study', label: 'Study Assistant', icon: BookOpen },
       { id: 'coding', label: 'Coding Mentor', icon: Code2 },
     ],
   },
   {
-    group: 'Career & Placement',
+    group: '03 · Career Proof',
     items: [
       { id: 'resume', label: 'Resume & GitHub', icon: FileText },
       { id: 'career', label: 'Career Roadmap', icon: Compass },
@@ -113,7 +126,7 @@ const NAV_GROUPS: {
     ],
   },
   {
-    group: 'Builders & Cohort',
+    group: '04 · Builders & Cohort',
     items: [
       { id: 'project', label: 'Project Mentor', icon: Layers },
       { id: 'startup', label: 'Startup Builder', icon: Rocket },
@@ -138,36 +151,163 @@ const MODULE_LABELS: Record<ModuleId, string> = {
   mentor: 'Mentor Portal',
 };
 
-function loadInitialWorkspace(): WorkspaceState {
+function readUserLocalCache(uid: string): WorkspaceState | null {
   try {
-    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as WorkspaceState;
-      if (parsed?.profile && Array.isArray(parsed.skills)) {
-        return ensureProductivityDefaults(parsed);
-      }
+    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as WorkspaceState;
+    if (parsed?.profile && Array.isArray(parsed.skills)) {
+      return ensureProductivityDefaults(parsed);
     }
   } catch {
-    // fallback to clean seed
+    // ignore corrupted cache
   }
-  return ensureProductivityDefaults(createSeedWorkspace());
+  return null;
+}
+
+function readUserJourneyMeta(uid: string): UserJourneyMeta | null {
+  try {
+    const raw = window.localStorage.getItem(`${JOURNEY_PREFIX}${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserJourneyMeta;
+    if (typeof parsed?.visitCount === 'number' && parsed?.lastModule) {
+      return parsed;
+    }
+  } catch {
+    // ignore corrupted journey meta
+  }
+  return null;
+}
+
+function saveUserJourneyMeta(uid: string, meta: UserJourneyMeta) {
+  try {
+    window.localStorage.setItem(`${JOURNEY_PREFIX}${uid}`, JSON.stringify(meta));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export default function App() {
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<AppAuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [workspace, setWorkspace] = useState<WorkspaceState>(() => loadInitialWorkspace());
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('signup');
+
+  const [workspace, setWorkspace] = useState<WorkspaceState>(() =>
+    ensureProductivityDefaults(createSeedWorkspace()),
+  );
+  const [workspaceLoading, setWorkspaceLoading] = useState(false);
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [journeyMeta, setJourneyMeta] = useState<UserJourneyMeta>(() =>
+    createDefaultJourneyMeta(false),
+  );
+  const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [orbEnabled, setOrbEnabled] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [orbEnabled, setOrbEnabled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
-  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  const hydrateUserWorkspace = useCallback(async (user: AppAuthUser) => {
+    setWorkspaceLoading(true);
+    const localCached = readUserLocalCache(user.uid);
+    try {
+      const res = await authFetch('/api/workspace');
+      if (res.ok) {
+        const cloudData = (await res.json()) as WorkspaceState;
+        const hydrated = ensureProductivityDefaults(cloudData);
+        setWorkspace({
+          ...hydrated,
+          profile: {
+            ...hydrated.profile,
+            displayName: hydrated.profile.displayName || user.displayName,
+            email: hydrated.profile.email || user.email,
+            targetRole: hydrated.profile.targetRole || user.targetRole || 'Backend Software Engineer',
+          },
+          dailyTasks: localCached?.dailyTasks?.length ? localCached.dailyTasks : hydrated.dailyTasks,
+          applications: localCached?.applications?.length
+            ? localCached.applications
+            : hydrated.applications,
+          focusSessions: localCached?.focusSessions?.length
+            ? localCached.focusSessions
+            : hydrated.focusSessions,
+        });
+      } else if (localCached) {
+        setWorkspace(localCached);
+      }
+    } catch (err) {
+      console.error('Failed to load Cloud SQL workspace:', err);
+      if (localCached) setWorkspace(localCached);
+    } finally {
+      setWorkspaceLoading(false);
+    }
+  }, []);
+
+  // Resolve initial authentication state (Firebase Google OR CareerVerse HttpOnly session)
   useEffect(() => {
+    let active = true;
+    const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      if (!active) return;
+      if (fbUser) {
+        const mapped: AppAuthUser = {
+          uid: fbUser.uid,
+          email: fbUser.email || 'student@careerverse.ai',
+          displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Student',
+          provider: 'firebase',
+        };
+        setCurrentUser(mapped);
+        setAuthLoading(false);
+        await hydrateUserWorkspace(mapped);
+        return;
+      }
+
+      // Check server session cookie (for email/password accounts)
+      const sessionUser = await fetchServerSession();
+      if (!active) return;
+      if (sessionUser) {
+        setCurrentUser(sessionUser);
+        setAuthLoading(false);
+        const existingJourney = readUserJourneyMeta(sessionUser.uid);
+        if (existingJourney) {
+          const continued: UserJourneyMeta = {
+            ...existingJourney,
+            visitCount: existingJourney.visitCount + 1,
+            lastActiveAt: new Date().toISOString(),
+          };
+          setJourneyMeta(continued);
+          saveUserJourneyMeta(sessionUser.uid, continued);
+        } else {
+          const returningDefault = createDefaultJourneyMeta(false);
+          setJourneyMeta(returningDefault);
+          saveUserJourneyMeta(sessionUser.uid, returningDefault);
+        }
+        await hydrateUserWorkspace(sessionUser);
+      } else {
+        setCurrentUser(null);
+        setAuthLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [hydrateUserWorkspace]);
+
+  // Persist user-scoped workspace cache only while authenticated
+  useEffect(() => {
+    if (!currentUser) return;
+    try {
+      window.localStorage.setItem(`${STORAGE_PREFIX}${currentUser.uid}`, JSON.stringify(workspace));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [workspace, currentUser]);
+
+  // Global Cmd+K / Ctrl+K shortcut only when authenticated
+  useEffect(() => {
+    if (!currentUser) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -180,61 +320,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [currentUser]);
 
-  // Dynamic SPA SEO: keep document title, canonical URL, and og:url synced
+  // Dynamic SPA SEO title sync
   useEffect(() => {
-    const label = MODULE_LABELS[activeModule];
-    document.title =
-      activeModule === 'overview'
-        ? 'CareerVerse AI – Student Career & Placement Workspace'
-        : `${label} | CareerVerse AI`;
-
-    const currentUrl = `${window.location.origin}${window.location.pathname}`;
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (canonical) canonical.href = currentUrl;
-    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrl) ogUrl.content = currentUrl;
-  }, [activeModule]);
-
-  // Sync Firebase Authentication & Cloud SQL PostgreSQL workspace
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      setAuthLoading(false);
-      if (user) {
-        try {
-          const res = await authFetch('/api/workspace');
-          if (res.ok) {
-            const cloudData = (await res.json()) as WorkspaceState;
-            setWorkspace((prev) => {
-              const hydrated = ensureProductivityDefaults(cloudData);
-              return {
-                ...hydrated,
-                dailyTasks: prev.dailyTasks?.length ? prev.dailyTasks : hydrated.dailyTasks,
-                applications: prev.applications?.length ? prev.applications : hydrated.applications,
-                focusSessions: prev.focusSessions?.length
-                  ? prev.focusSessions
-                  : hydrated.focusSessions,
-              };
-            });
-          }
-        } catch (err) {
-          console.error('Failed to hydrate Cloud SQL workspace:', err);
-        }
-      }
-    });
-    return () => unsub();
-  }, []);
-
-  // Persist workspace to localStorage continuously
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(workspace));
-    } catch {
-      // ignore storage quota errors
+    if (!currentUser) {
+      document.title = 'CareerVerse AI – Student Career & Placement Workspace';
+      return;
     }
-  }, [workspace]);
+    const label = MODULE_LABELS[activeModule];
+    document.title = `${label} | CareerVerse AI`;
+  }, [activeModule, currentUser]);
 
   const calculationInput = useMemo<PlacementCalculationInput>(() => {
     const latestResume = workspace.resumes[0];
@@ -251,9 +347,7 @@ export default function App() {
       latestResumeAtsScore: latestResume?.atsScore ?? 0,
       resumeAgeDays,
       skills: workspace.skills,
-      recentInterviewScores: [...workspace.interviews]
-        .reverse()
-        .map((i) => i.overallScore),
+      recentInterviewScores: [...workspace.interviews].reverse().map((i) => i.overallScore),
       codingQualityScores: workspace.codingSubmissions.map((c) => c.qualityScore),
       activeCodingDays30d: workspace.profile.activeCodingDays30d,
       projectQualityScores: workspace.projects.map((p) => p.qualityScore),
@@ -265,36 +359,116 @@ export default function App() {
     [calculationInput],
   );
 
-  // Handlers wired end-to-end across Demo localStorage & Cloud SQL
-  const handleSignIn = async () => {
-    setAuthError(null);
-    try {
-      await signInWithGoogle();
-    } catch (err: unknown) {
-      const code = (err as { code?: string })?.code ?? '';
-      if (code === 'auth/popup-closed-by-user') {
-        setAuthError('Sign-in popup was closed before completing. You can continue locally or try again.');
-      } else if (code === 'auth/popup-blocked') {
-        setAuthError('Your browser blocked the Google Sign-In popup. Allow popups for this site and try again.');
-      } else if (code === 'auth/unauthorized-domain') {
-        setAuthError('This domain is not yet authorized in Firebase Authentication settings. Your workspace still saves locally.');
-      } else {
-        setAuthError(err instanceof Error ? err.message : 'Google Sign-In could not be completed.');
-      }
-    }
-  };
-
-  const handleSignOut = async () => {
-    await logOut();
-    setWorkspace(loadInitialWorkspace());
-  };
-
   const todayFocusMinutes = useMemo(
     () => computeTodayFocusMinutes(workspace.focusSessions ?? []),
     [workspace.focusSessions],
   );
 
-  // Productivity CRUD handlers (Tasks, Applications, Focus Sessions, PKG Skills, Profile)
+  const handleOpenAuth = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  const handleAuthenticated = async (user: AppAuthUser, isNewSignup: boolean) => {
+    setAuthModalOpen(false);
+    setCurrentUser(user);
+    const existingJourney = readUserJourneyMeta(user.uid);
+    if (isNewSignup && !existingJourney) {
+      const freshMeta = createDefaultJourneyMeta(true);
+      setJourneyMeta(freshMeta);
+      saveUserJourneyMeta(user.uid, freshMeta);
+      setActiveModule('overview');
+      await hydrateUserWorkspace(user);
+      setOnboardingModalOpen(true);
+      return;
+    }
+
+    const continuedMeta: UserJourneyMeta = existingJourney
+      ? {
+          ...existingJourney,
+          onboardingCompleted: true,
+          visitCount: existingJourney.visitCount + 1,
+          lastActiveAt: new Date().toISOString(),
+        }
+      : {
+          ...createDefaultJourneyMeta(false),
+          visitCount: 2,
+        };
+    setJourneyMeta(continuedMeta);
+    saveUserJourneyMeta(user.uid, continuedMeta);
+    setActiveModule('overview');
+    setOnboardingModalOpen(false);
+    await hydrateUserWorkspace(user);
+  };
+
+  const handleCompleteOnboarding = (opts: {
+    targetRole: string;
+    dailyFocusGoalMin: number;
+    startClean: boolean;
+    firstModule: ModuleId;
+  }) => {
+    if (opts.startClean) {
+      handleStartCleanWorkspace({
+        displayName: workspace.profile.displayName || currentUser?.displayName || 'My Workspace',
+        targetRole: opts.targetRole,
+        githubUsername: workspace.profile.githubUsername || '',
+        dailyFocusGoalMin: opts.dailyFocusGoalMin,
+      });
+    } else {
+      handleSaveProfile({
+        displayName: workspace.profile.displayName || currentUser?.displayName || 'My Workspace',
+        targetRole: opts.targetRole,
+        githubUsername: workspace.profile.githubUsername || '',
+        dailyFocusGoalMin: opts.dailyFocusGoalMin,
+      });
+    }
+    const nextMeta: UserJourneyMeta = {
+      ...journeyMeta,
+      onboardingCompleted: true,
+      lastModule: opts.firstModule,
+      lastActiveAt: new Date().toISOString(),
+    };
+    setJourneyMeta(nextMeta);
+    if (currentUser) saveUserJourneyMeta(currentUser.uid, nextMeta);
+    setOnboardingModalOpen(false);
+    setActiveModule(opts.firstModule);
+  };
+
+  const handleDismissOnboarding = () => {
+    const nextMeta: UserJourneyMeta = {
+      ...journeyMeta,
+      onboardingCompleted: true,
+      lastActiveAt: new Date().toISOString(),
+    };
+    setJourneyMeta(nextMeta);
+    if (currentUser) saveUserJourneyMeta(currentUser.uid, nextMeta);
+    setOnboardingModalOpen(false);
+  };
+
+  const handleDismissGuideBanner = () => {
+    const nextMeta: UserJourneyMeta = {
+      ...journeyMeta,
+      guideDismissed: true,
+      visitCount: Math.max(2, journeyMeta.visitCount),
+      lastActiveAt: new Date().toISOString(),
+    };
+    setJourneyMeta(nextMeta);
+    if (currentUser) saveUserJourneyMeta(currentUser.uid, nextMeta);
+  };
+
+  const handleSignOut = async () => {
+    await logOut();
+    setCurrentUser(null);
+    setActiveModule('overview');
+    setOnboardingModalOpen(false);
+    setMobileNavOpen(false);
+    setCommandOpen(false);
+    setPlanModalOpen(false);
+    setProfileModalOpen(false);
+    setWorkspace(ensureProductivityDefaults(createSeedWorkspace()));
+  };
+
+  // ---- Workspace Productivity & Cloud SQL Handlers ----
   const handleAddDailyTask = (title: string, priority: TaskPriority, category: TaskCategory) => {
     const next = createDailyTask({ title, priority, category });
     setWorkspace((prev) => ({
@@ -357,7 +531,10 @@ export default function App() {
         ...prev,
         profile: {
           ...prev.profile,
-          activeCodingDays30d: Math.min(30, prev.profile.activeCodingDays30d + (durationMinutes >= 25 ? 1 : 0)),
+          activeCodingDays30d: Math.min(
+            30,
+            prev.profile.activeCodingDays30d + (durationMinutes >= 25 ? 1 : 0),
+          ),
         },
         focusSessions: [
           {
@@ -439,7 +616,7 @@ export default function App() {
         dailyFocusGoalMin: patch.dailyFocusGoalMin,
       },
     }));
-    if (firebaseUser) {
+    if (currentUser) {
       authFetch('/api/workspace/profile', {
         method: 'PATCH',
         body: JSON.stringify({
@@ -459,7 +636,7 @@ export default function App() {
   }) => {
     const clean = createBlankPersonalWorkspace({
       ...params,
-      email: firebaseUser?.email || workspace.profile.email,
+      email: currentUser?.email || workspace.profile.email,
     });
     setWorkspace(clean);
     setActiveModule('overview');
@@ -476,32 +653,16 @@ export default function App() {
     }));
   };
 
-  const handleUpdateTargetRole = (targetRole: string) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      profile: { ...prev.profile, targetRole },
-    }));
-    if (firebaseUser) {
-      authFetch('/api/workspace/profile', {
-        method: 'PATCH',
-        body: JSON.stringify({ targetRole }),
-      }).catch(() => {});
-    }
-  };
-
   const handleToggleMilestone = (id: string) => {
     const target = workspace.milestones.find((m) => m.id === id);
     if (!target) return;
-    const nextStatus = target.status === 'DONE' ? 'TODO' : 'DONE';
-    handleUpdateMilestoneStatus(id, nextStatus);
+    handleUpdateMilestoneStatus(id, target.status === 'DONE' ? 'TODO' : 'DONE');
   };
 
   const handleUpdateMilestoneStatus = (id: string, status: RoadmapMilestone['status']) => {
     const target = workspace.milestones.find((m) => m.id === id);
     setWorkspace((prev) => {
-      const milestones = prev.milestones.map((m) =>
-        m.id === id ? { ...m, status } : m,
-      );
+      const milestones = prev.milestones.map((m) => (m.id === id ? { ...m, status } : m));
       const skills =
         status === 'DONE' && target && target.status !== 'DONE'
           ? applyKnowledgeDeltas(prev.skills, [
@@ -515,7 +676,7 @@ export default function App() {
       return { ...prev, milestones, skills };
     });
 
-    if (firebaseUser && !Number.isNaN(Number(id))) {
+    if (currentUser && !Number.isNaN(Number(id))) {
       authFetch(`/api/workspace/milestones/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({ status }),
@@ -528,7 +689,7 @@ export default function App() {
       ...prev,
       documents: [doc, ...prev.documents],
     }));
-    if (firebaseUser) {
+    if (currentUser) {
       authFetch('/api/workspace/documents', {
         method: 'POST',
         body: JSON.stringify({
@@ -572,7 +733,7 @@ export default function App() {
       return { ...prev, flashcards: updatedCards, skills: updatedSkills };
     });
 
-    if (firebaseUser && !Number.isNaN(Number(cardId))) {
+    if (currentUser && !Number.isNaN(Number(cardId))) {
       authFetch(`/api/workspace/flashcards/${cardId}/review`, {
         method: 'POST',
         body: JSON.stringify({ quality }),
@@ -633,7 +794,7 @@ export default function App() {
       ...prev,
       mentorFeedback: [item, ...prev.mentorFeedback],
     }));
-    if (firebaseUser) {
+    if (currentUser) {
       authFetch('/api/workspace/mentor-feedback', {
         method: 'POST',
         body: JSON.stringify({
@@ -660,29 +821,14 @@ export default function App() {
     }));
   };
 
-  const handleUpdatePlanTier = (planTier: WorkspaceState['profile']['planTier']) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      profile: { ...prev.profile, planTier },
-    }));
-    if (firebaseUser) {
-      authFetch('/api/workspace/profile', {
-        method: 'PATCH',
-        body: JSON.stringify({ planTier }),
-      }).catch(() => {});
-    }
-  };
-
   const handleEraseWorkspace = async () => {
-    if (firebaseUser) {
+    if (currentUser) {
       const res = await authFetch('/api/privacy/account', { method: 'DELETE' });
       if (res.ok) {
-        await logOut();
+        window.localStorage.removeItem(`${STORAGE_PREFIX}${currentUser.uid}`);
+        await handleSignOut();
       }
     }
-    window.localStorage.removeItem(LOCAL_STORAGE_KEY);
-    setWorkspace(ensureProductivityDefaults(createSeedWorkspace()));
-    setActiveModule('overview');
   };
 
   const handleExportGDPR = () => {
@@ -701,18 +847,52 @@ export default function App() {
   const navigateTo = (mod: ModuleId) => {
     setActiveModule(mod);
     setMobileNavOpen(false);
+    if (currentUser) {
+      const nextMeta: UserJourneyMeta = {
+        ...journeyMeta,
+        lastModule: mod,
+        lastActiveAt: new Date().toISOString(),
+      };
+      setJourneyMeta(nextMeta);
+      saveUserJourneyMeta(currentUser.uid, nextMeta);
+    }
   };
 
-  const isPro = workspace.profile.planTier === 'PRO';
+  // ---- STRICT AUTH GATE: Unauthenticated visitors see ONLY the Public Home Page + Auth Modal ----
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] text-[#0F1419]">
+        <div className="flex items-center gap-3 text-sm font-medium text-[#525C6A]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#1D4ED8]" />
+          <span>Loading CareerVerse AI</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <>
+        <LandingHomePage onOpenAuth={handleOpenAuth} />
+        <AuthGateModal
+          open={authModalOpen}
+          mode={authModalMode}
+          onModeChange={setAuthModalMode}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthenticated={handleAuthenticated}
+        />
+      </>
+    );
+  }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#0E1016]">
+    <div className="flex h-full flex-col justify-between bg-white">
       <div>
-        <div className="flex h-14 items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-14 items-center justify-between border-b border-[#E2E6ED] px-5">
           <button
             type="button"
             onClick={() => navigateTo('overview')}
-            className="font-display text-base font-bold tracking-tight text-[#F4F4F5] whitespace-nowrap shrink-0"
+            className="font-display text-lg font-semibold tracking-tight text-[#0F1419] whitespace-nowrap shrink-0"
           >
             CareerVerse AI
           </button>
@@ -720,50 +900,38 @@ export default function App() {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg p-1.5 text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5] lg:hidden"
+            className="rounded-lg p-1.5 text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav aria-label="Workspace navigation" className="space-y-5 px-3 py-4">
+        <nav aria-label="Workspace navigation" className="space-y-3 px-3 py-2.5">
           {NAV_GROUPS.map((grp) => (
             <div key={grp.group}>
-              <p className="px-2.5 text-[11px] font-semibold tracking-wide text-[#8B8F9A]">
-                {grp.group}
-              </p>
-              <div className="mt-1.5 space-y-0.5">
+              <p className="px-2.5 text-[11px] font-semibold text-[#525C6A]">{grp.group}</p>
+              <div className="mt-1 space-y-0.5">
                 {grp.items.map((item) => {
                   const Icon = item.icon;
                   const active = activeModule === item.id;
                   return (
-                    <motion.button
+                    <button
                       key={item.id}
                       type="button"
-                      whileHover={prefersReducedMotion ? undefined : { x: 4 }}
-                      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                       onClick={() => navigateTo(item.id)}
-                      className={`relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? 'text-[#7CE3FF]'
-                          : 'text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]'
+                          ? 'bg-[#EEF2FF] text-[#1D4ED8]'
+                          : 'text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="activeSidebarIndicator"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                          className="absolute inset-0 rounded-lg bg-[#7CE3FF]/12 ring-1 ring-[#7CE3FF]/25"
-                        />
-                      )}
                       <Icon
-                        className={`relative z-10 h-4 w-4 shrink-0 ${
-                          active ? 'text-[#7CE3FF]' : 'text-[#8B8F9A]'
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-[#1D4ED8]' : 'text-[#738092]'
                         }`}
                       />
-                      <span className="relative z-10 truncate">{item.label}</span>
-                    </motion.button>
+                      <span className="truncate">{item.label}</span>
+                    </button>
                   );
                 })}
               </div>
@@ -772,38 +940,21 @@ export default function App() {
         </nav>
       </div>
 
-      {/* Bottom Quota, Pink Motion Orb Toggle & GDPR Export */}
-      <div className="border-t border-white/10 p-4 space-y-3">
-        <div className="space-y-1.5 text-xs">
+      {/* Bottom Free Forever Status, Pink Motion Orb Toggle & GDPR Privacy/Export */}
+      <div className="space-y-2 border-t border-[#E2E6ED] p-3">
+        <div
+          data-testid="sidebar-free-status"
+          className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-2.5 py-2 text-xs"
+        >
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#F4F4F5]">
-              {isPro ? 'Pro Plan' : 'Free Tier Quota'}
-            </span>
-            <span className="font-mono text-[#7CE3FF] tabular-nums">
-              {isPro
-                ? 'Unlimited'
-                : `${workspace.quota.aiQueriesUsed}/${FREE_TIER_LIMITS.aiQueries} AI`}
+            <span className="font-semibold text-[#0F1419]">Free Forever</span>
+            <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">
+              Unlimited · $0
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <motion.div
-              className="h-full rounded-full bg-[#7CE3FF]"
-              initial={{ width: 0 }}
-              animate={{
-                width: isPro
-                  ? '100%'
-                  : `${Math.min(
-                      100,
-                      (workspace.quota.aiQueriesUsed / FREE_TIER_LIMITS.aiQueries) * 100,
-                    )}%`,
-              }}
-              transition={{ type: 'spring', stiffness: 200, damping: 26 }}
-            />
-          </div>
-          <p className="font-mono text-[11px] text-[#8B8F9A] tabular-nums">
-            {isPro
-              ? 'Unlimited Resumes · Unlimited Mocks'
-              : `Resumes ${workspace.quota.resumeScansUsed}/${FREE_TIER_LIMITS.resumeScans} · Mocks ${workspace.quota.mockInterviewsUsed}/${FREE_TIER_LIMITS.mockInterviews}`}
+          <p className="mt-1 font-mono text-[11px] text-[#525C6A] tabular-nums">
+            AI {workspace.quota.aiQueriesUsed} · Resumes {workspace.quota.resumeScansUsed} · Mocks{' '}
+            {workspace.quota.mockInterviewsUsed}
           </p>
         </div>
 
@@ -813,8 +964,8 @@ export default function App() {
           aria-pressed={orbEnabled}
           className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             orbEnabled
-              ? 'border-[#FF6BB5]/40 bg-[#FF6BB5]/12 text-[#FF9AD5]'
-              : 'border-white/10 bg-[#141821] text-[#8B8F9A] hover:text-[#F4F4F5]'
+              ? 'border-pink-300 bg-pink-50 text-pink-800'
+              : 'border-[#E2E6ED] bg-[#F8F9FB] text-[#525C6A] hover:border-[#CBD3DF] hover:text-[#0F1419]'
           }`}
         >
           <span className="inline-flex items-center gap-1.5">
@@ -827,19 +978,20 @@ export default function App() {
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            data-testid="sidebar-privacy-btn"
             onClick={() => setPlanModalOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#141821] px-2.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#7CE3FF]/40 hover:text-[#7CE3FF]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-2.5 py-1.5 text-xs font-medium text-[#0F1419] transition-colors hover:border-[#CBD3DF] hover:bg-[#F1F3F7] whitespace-nowrap"
           >
-            <Settings2 className="h-3.5 w-3.5" />
-            Plan &amp; Privacy
+            <Settings2 className="h-3.5 w-3.5 shrink-0" />
+            Privacy
           </button>
           <button
             type="button"
             onClick={handleExportGDPR}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#141821] px-2.5 py-1.5 text-xs font-medium text-[#8B8F9A] transition-colors hover:border-white/25 hover:text-[#F4F4F5]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-2.5 py-1.5 text-xs font-medium text-[#525C6A] transition-colors hover:border-[#CBD3DF] hover:text-[#0F1419] whitespace-nowrap"
           >
-            <Download className="h-3.5 w-3.5" />
-            GDPR JSON
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            Export
           </button>
         </div>
       </div>
@@ -847,9 +999,12 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#0B0C10] text-[#F4F4F5]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#0E1016] lg:block">
+    <div
+      data-testid="authenticated-workspace"
+      className="flex min-h-screen bg-[#F8F9FB] text-[#0F1419]"
+    >
+      {/* Desktop Architectural Rail */}
+      <aside className="hidden w-60 shrink-0 border-r border-[#E2E6ED] bg-white lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
       </aside>
 
@@ -857,10 +1012,10 @@ export default function App() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-[#0F1419]/40"
             onClick={() => setMobileNavOpen(false)}
           />
-          <div className="relative z-10 h-full w-64 max-w-[82vw] overflow-y-auto border-r border-white/10 bg-[#0E1016]">
+          <div className="relative z-10 h-full w-64 max-w-[82vw] overflow-y-auto border-r border-[#E2E6ED] bg-white">
             {sidebarContent}
           </div>
         </div>
@@ -868,21 +1023,21 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar Contract: Breadcrumb Left, Account / Primary Action Right */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-white/10 bg-[#0B0C10] px-4 sm:px-8">
+        {/* Crisp Architectural Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#E2E6ED] bg-white px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileNavOpen(true)}
-              className="rounded-lg p-1.5 text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5] lg:hidden"
+              className="rounded-lg p-1.5 text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="hidden font-medium text-[#8B8F9A] sm:inline">CareerVerse AI</span>
-              <span className="hidden text-white/20 sm:inline">/</span>
-              <span className="truncate font-semibold text-[#F4F4F5]">
+              <span className="hidden font-medium text-[#525C6A] sm:inline">CareerVerse AI</span>
+              <span className="hidden text-[#CBD3DF] sm:inline">/</span>
+              <span className="truncate font-semibold text-[#0F1419]">
                 {MODULE_LABELS[activeModule]}
               </span>
             </div>
@@ -899,93 +1054,61 @@ export default function App() {
               type="button"
               aria-label="Open command palette"
               onClick={() => setCommandOpen(true)}
-              className="hidden items-center gap-2 rounded-lg border border-white/10 bg-[#12151C] px-3 py-1.5 text-xs text-[#8B8F9A] transition-colors hover:border-[#7CE3FF]/45 hover:text-[#F4F4F5] sm:inline-flex whitespace-nowrap shrink-0"
+              className="hidden items-center gap-2 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-1.5 text-xs text-[#525C6A] transition-colors hover:border-[#CBD3DF] hover:text-[#0F1419] sm:inline-flex whitespace-nowrap shrink-0"
             >
-              <Search className="h-3.5 w-3.5 text-[#7CE3FF]" />
+              <Search className="h-3.5 w-3.5 text-[#1D4ED8]" />
               <span>Quick Jump</span>
-              <span className="font-mono text-[11px] text-[#8B8F9A]">⌘K</span>
+              <span className="font-mono text-[11px] text-[#738092]">⌘K</span>
             </button>
             <button
               type="button"
               aria-label="Edit workspace profile"
               onClick={() => setProfileModalOpen(true)}
-              className="hidden items-center gap-2 rounded-lg border border-white/10 bg-[#12151C] px-2.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] xl:inline-flex whitespace-nowrap shrink-0"
+              className="hidden items-center gap-2 rounded-lg border border-[#E2E6ED] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F1419] transition-colors hover:border-[#CBD3DF] hover:bg-[#F8F9FB] xl:inline-flex whitespace-nowrap shrink-0"
             >
-              <UserCheck className="h-3.5 w-3.5 text-[#7CE3FF]" />
-              <span className="max-w-[120px] truncate">{workspace.profile.displayName}</span>
+              <UserCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
+              <span className="max-w-[130px] truncate">
+                {workspace.profile.displayName || currentUser.displayName}
+              </span>
             </button>
-            {!authLoading && firebaseUser ? (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#12151C] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/40 whitespace-nowrap shrink-0"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  aria-label="Open profile settings"
-                  onClick={() => setProfileModalOpen(true)}
-                  className="hidden rounded-full ring-1 ring-white/15 hover:ring-[#7CE3FF]/60 sm:block xl:hidden"
-                >
-                  <img
-                    src={STUDENT_AVATAR_URL}
-                    alt={workspace.profile.displayName}
-                    referrerPolicy="no-referrer"
-                    className="h-7 w-7 rounded-full object-cover"
-                  />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSignIn}
-                  className="cv-btn-3d inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  Sign In
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD3DF] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F1419] transition-colors hover:border-[#0F1419] hover:bg-[#F8F9FB] whitespace-nowrap shrink-0"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
           </div>
         </header>
 
-        {authError && (
-          <div className="flex items-center justify-between gap-4 border-b border-rose-500/30 bg-rose-950/50 px-6 py-2 text-xs text-rose-200">
-            <span>{authError}</span>
-            <button
-              type="button"
-              aria-label="Dismiss sign-in notice"
-              onClick={() => setAuthError(null)}
-              className="rounded p-1 text-rose-200/80 hover:bg-rose-500/20 hover:text-rose-100"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        <main className="cv-stage-3d mx-auto w-full max-w-[1220px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
-          {(() => {
-            const preset = getModuleMotionPreset(activeModule);
-            return (
-              <motion.div
-                key={activeModule}
-                data-motion-preset={preset.label}
-                initial={prefersReducedMotion ? { opacity: 1 } : preset.initial}
-                animate={prefersReducedMotion ? { opacity: 1 } : preset.animate}
-                transition={prefersReducedMotion ? { duration: 0 } : preset.transition}
-                style={{ transformPerspective: 1200 }}
-              >
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          {workspaceLoading ? (
+            <div className="flex items-center justify-center py-24 text-sm text-[#525C6A]">
+              <Loader2 className="mr-2.5 h-4 w-4 animate-spin text-[#1D4ED8]" />
+              Syncing your workspace from PostgreSQL...
+            </div>
+          ) : (
+            (() => {
+              const preset = getModuleMotionPreset(activeModule);
+              return (
+                <motion.div
+                  key={activeModule}
+                  data-motion-preset={preset.label}
+                  initial={prefersReducedMotion ? { opacity: 1 } : preset.initial}
+                  animate={prefersReducedMotion ? { opacity: 1 } : preset.animate}
+                  transition={prefersReducedMotion ? { duration: 0 } : preset.transition}
+                >
                   {activeModule === 'overview' && (
                     <OverviewHub
                       workspace={workspace}
                       placementReport={placementReport}
+                      journeyMeta={journeyMeta}
                       onNavigate={navigateTo}
                       onToggleMilestone={handleToggleMilestone}
                       onOpenProfileSetup={() => setProfileModalOpen(true)}
+                      onOpenGuideModal={() => setOnboardingModalOpen(true)}
+                      onDismissGuide={handleDismissGuideBanner}
                       onAddDailyTask={handleAddDailyTask}
                       onToggleDailyTask={handleToggleDailyTask}
                       onDeleteDailyTask={handleDeleteDailyTask}
@@ -1108,7 +1231,8 @@ export default function App() {
                   )}
                 </motion.div>
               );
-            })()}
+            })()
+          )}
         </main>
       </div>
 
@@ -1134,10 +1258,16 @@ export default function App() {
         open={planModalOpen}
         onClose={() => setPlanModalOpen(false)}
         workspace={workspace}
-        isSignedIn={Boolean(firebaseUser)}
-        onUpdatePlanTier={handleUpdatePlanTier}
+        isSignedIn={Boolean(currentUser)}
         onExportGDPR={handleExportGDPR}
         onEraseWorkspace={handleEraseWorkspace}
+      />
+
+      <FirstRunOnboardingModal
+        open={onboardingModalOpen}
+        profile={workspace.profile}
+        onComplete={handleCompleteOnboarding}
+        onDismiss={handleDismissOnboarding}
       />
 
       <PinkParticleOrb enabled={orbEnabled} />

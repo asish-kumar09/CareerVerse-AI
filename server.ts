@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -25,7 +26,19 @@ import {
   persistKnowledgeDeltas,
   saveFlashcardReview,
 } from './src/db/repository.ts';
-import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import {
+  optionalAuth,
+  requireAuth,
+  SESSION_COOKIE_NAME,
+  type AuthRequest,
+} from './src/middleware/auth.ts';
+import {
+  hashPassword,
+  signSessionToken,
+  validateLoginInput,
+  validateRegistrationInput,
+  verifyPassword,
+} from './src/utils/auth-security.ts';
 import {
   generateCareerRoadmap,
   generateExecutiveDigest,
@@ -42,24 +55,192 @@ import {
 } from './src/server/ai-orchestrator.ts';
 import {
   calculateHeuristicPlacementScore,
-  checkQuota,
   chunkDocumentForRAG,
   computeSM2Review,
   FREE_TIER_LIMITS,
   retrieveRelevantChunks,
   runStaticCodePreCheck,
 } from './src/utils/careerverse-engine.ts';
-import type { PlanTier } from './src/types/careerverse.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '6mb' }));
+
+function setSessionCookie(req: express.Request, res: express.Response, token: string) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const maxAge = 60 * 60 * 24 * 7; // 7 days
+  if (isHttps) {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAge}`,
+    );
+  } else {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Max-Age=${maxAge}`,
+    );
+  }
+}
+
+function clearSessionCookie(req: express.Request, res: express.Response) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  if (isHttps) {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`,
+    );
+  } else {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Max-Age=0`,
+    );
+  }
+}
 
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'careerverse-api' });
+});
+
+// ---- Real Email + Password Authentication Routes (Cloud SQL backed) ----
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const check = validateRegistrationInput(req.body || {});
+    if (!check.valid || !check.normalizedEmail || !check.cleanName) {
+      res.status(400).json({ error: check.error || 'Invalid registration fields.' });
+      return;
+    }
+
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, check.normalizedEmail))
+      .limit(1);
+
+    if (existing) {
+      res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+      return;
+    }
+
+    const uid = `cv_${crypto.randomBytes(12).toString('hex')}`;
+    const passwordHash = hashPassword(String(req.body.password));
+
+    // Create user & seed starter workspace via repository, then attach passwordHash & targetRole
+    const created = await getOrCreateUser(uid, check.normalizedEmail, check.cleanName);
+    await db
+      .update(users)
+      .set({
+        passwordHash,
+        displayName: check.cleanName,
+        targetRole: check.cleanTargetRole || 'Backend Software Engineer',
+      })
+      .where(eq(users.id, created.id));
+
+    const token = signSessionToken({
+      uid,
+      email: check.normalizedEmail,
+      name: check.cleanName,
+    });
+    setSessionCookie(req, res, token);
+
+    res.status(201).json({
+      token,
+      user: {
+        uid,
+        email: check.normalizedEmail,
+        displayName: check.cleanName,
+        targetRole: check.cleanTargetRole || 'Backend Software Engineer',
+        provider: 'password',
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/auth/register failed:', error);
+    res.status(500).json({ error: 'Unable to create your account right now.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const check = validateLoginInput(req.body || {});
+    if (!check.valid || !check.normalizedEmail) {
+      res.status(400).json({ error: check.error || 'Please enter your email and password.' });
+      return;
+    }
+
+    const [userRow] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, check.normalizedEmail))
+      .limit(1);
+
+    if (!userRow || !verifyPassword(String(req.body.password || ''), userRow.passwordHash)) {
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
+
+    const token = signSessionToken({
+      uid: userRow.uid,
+      email: userRow.email,
+      name: userRow.displayName,
+    });
+    setSessionCookie(req, res, token);
+
+    res.json({
+      token,
+      user: {
+        uid: userRow.uid,
+        email: userRow.email,
+        displayName: userRow.displayName,
+        targetRole: userRow.targetRole,
+        provider: 'password',
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/auth/login failed:', error);
+    res.status(500).json({ error: 'Unable to sign in right now.' });
+  }
+});
+
+app.get('/api/auth/me', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    if (!req.user) {
+      res.json({ authenticated: false, user: null });
+      return;
+    }
+    const u = req.user;
+    const dbUser = await getOrCreateUser(u.uid, u.email ?? 'student@careerverse.ai', u.name);
+    const freshToken =
+      u.authProvider === 'password'
+        ? signSessionToken({
+            uid: dbUser.uid,
+            email: dbUser.email,
+            name: dbUser.displayName,
+          })
+        : undefined;
+
+    res.json({
+      authenticated: true,
+      token: freshToken,
+      user: {
+        uid: dbUser.uid,
+        email: dbUser.email,
+        displayName: dbUser.displayName,
+        targetRole: dbUser.targetRole,
+        provider: u.authProvider,
+      },
+    });
+  } catch (error) {
+    console.error('GET /api/auth/me failed:', error);
+    res.status(500).json({ error: 'Failed to load session.' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
 });
 
 // SEO: robots.txt & sitemap.xml dynamically resolving the deployed domain
@@ -91,14 +272,14 @@ app.get('/sitemap.xml', (_req, res) => {
   );
 });
 
-// Quota enforcement helper (US-02: X-Quota-Remaining + HTTP 429 with UTC reset)
+// Activity usage tracker (100% Free Forever — unlimited usage for all signed-in accounts)
 async function enforceQuotaOrReject(
   req: AuthRequest,
   res: express.Response,
   resource: keyof typeof FREE_TIER_LIMITS,
 ): Promise<{ allowed: boolean; dbUserId?: number; quotaRowId?: number; currentUsed?: number }> {
+  res.setHeader('X-Quota-Remaining', 'unlimited');
   if (!req.user) {
-    res.setHeader('X-Quota-Remaining', String(FREE_TIER_LIMITS[resource]));
     return { allowed: true };
   }
   const dbUser = await getOrCreateUser(req.user.uid, req.user.email ?? '', req.user.name);
@@ -109,29 +290,7 @@ async function enforceQuotaOrReject(
     .limit(1);
   if (!qRow) return { allowed: true, dbUserId: dbUser.id };
 
-  const status = checkQuota(
-    {
-      aiQueriesUsed: qRow.aiQueriesUsed,
-      resumeScansUsed: qRow.resumeScansUsed,
-      mockInterviewsUsed: qRow.mockInterviewsUsed,
-      quizGenerationsUsed: qRow.quizGenerationsUsed,
-      resetAt: qRow.resetAt.toISOString(),
-    },
-    (dbUser.planTier as PlanTier) || 'FREE',
-    resource,
-  );
-
-  res.setHeader('X-Quota-Remaining', String(status.remaining));
-  res.setHeader('X-Quota-Reset', status.resetAt);
-
-  if (!status.allowed) {
-    res.status(429).json({
-      error: `Free Tier quota reached (${status.limit} ${resource}). Upgrade to CareerVerse Pro or wait until UTC reset.`,
-      resetAt: status.resetAt,
-      upgradeRequired: true,
-    });
-    return { allowed: false };
-  }
+  res.setHeader('X-Quota-Reset', qRow.resetAt.toISOString());
 
   const currentMap: Record<keyof typeof FREE_TIER_LIMITS, number> = {
     aiQueries: qRow.aiQueriesUsed,
@@ -205,12 +364,11 @@ app.get('/api/workspace', requireAuth, async (req: AuthRequest, res) => {
 app.patch('/api/workspace/profile', requireAuth, async (req: AuthRequest, res) => {
   try {
     const uid = req.user!.uid;
-    const { targetRole, githubUsername, role, planTier } = req.body as Record<string, string>;
+    const { targetRole, githubUsername, role } = req.body as Record<string, string>;
     const updates: Partial<typeof users.$inferInsert> = {};
     if (typeof targetRole === 'string' && targetRole.trim()) updates.targetRole = targetRole.trim();
     if (typeof githubUsername === 'string') updates.githubUsername = githubUsername.trim();
     if (role === 'STUDENT' || role === 'MENTOR') updates.role = role;
-    if (planTier === 'FREE' || planTier === 'PRO') updates.planTier = planTier;
 
     if (Object.keys(updates).length > 0) {
       await db.update(users).set(updates).where(eq(users.uid, uid));
@@ -374,7 +532,7 @@ app.delete('/api/privacy/account', requireAuth, async (req: AuthRequest, res) =>
 
 // ---- Server-Side Gemini Multi-Agent Endpoints (Work for both Authenticated Cloud SQL & Demo Preview) ----
 
-app.post('/api/ai/chat', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/chat', requireAuth, async (req: AuthRequest, res) => {
   try {
     const quotaGate = await enforceQuotaOrReject(req, res, 'aiQueries');
     if (!quotaGate.allowed) return;
@@ -436,7 +594,7 @@ app.post('/api/ai/chat', optionalAuth, async (req: AuthRequest, res) => {
   }
 });
 
-app.post('/api/ai/study/ask', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/study/ask', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { question, docTitle, content } = req.body as {
       question?: string;
@@ -466,7 +624,7 @@ app.post('/api/ai/study/ask', optionalAuth, async (req: AuthRequest, res) => {
   }
 });
 
-app.post('/api/ai/study/generate', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/study/generate', requireAuth, async (req: AuthRequest, res) => {
   try {
     const quotaGate = await enforceQuotaOrReject(req, res, 'quizGenerations');
     if (!quotaGate.allowed) return;
@@ -516,7 +674,7 @@ app.post('/api/ai/study/generate', optionalAuth, async (req: AuthRequest, res) =
   }
 });
 
-app.post('/api/ai/study/summary', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/study/summary', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { docTitle, content } = req.body as { docTitle?: string; content?: string };
     if (!content?.trim()) {
@@ -534,7 +692,7 @@ app.post('/api/ai/study/summary', optionalAuth, async (req: AuthRequest, res) =>
   }
 });
 
-app.post('/api/ai/analytics/digest', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/analytics/digest', requireAuth, async (req: AuthRequest, res) => {
   try {
     const {
       studentName,
@@ -563,7 +721,7 @@ app.post('/api/ai/analytics/digest', optionalAuth, async (req: AuthRequest, res)
   }
 });
 
-app.post('/api/integrations/github/sync', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/integrations/github/sync', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { githubUsername, resumeText } = req.body as {
       githubUsername?: string;
@@ -648,7 +806,7 @@ app.post('/api/integrations/github/sync', optionalAuth, async (req: AuthRequest,
   }
 });
 
-app.post('/api/ai/resume/analyze', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/resume/analyze', requireAuth, async (req: AuthRequest, res) => {
   try {
     const quotaGate = await enforceQuotaOrReject(req, res, 'resumeScans');
     if (!quotaGate.allowed) return;
@@ -689,7 +847,7 @@ app.post('/api/ai/resume/analyze', optionalAuth, async (req: AuthRequest, res) =
   }
 });
 
-app.post('/api/ai/career/roadmap', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/career/roadmap', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { targetRole, horizon, weeklyHours, skills } = req.body;
     if (!targetRole?.trim()) {
@@ -728,7 +886,7 @@ app.post('/api/ai/career/roadmap', optionalAuth, async (req: AuthRequest, res) =
   }
 });
 
-app.post('/api/ai/coding/review', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/coding/review', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { language, problemTitle, code } = req.body as {
       language?: string;
@@ -779,7 +937,7 @@ app.post('/api/ai/coding/review', optionalAuth, async (req: AuthRequest, res) =>
   }
 });
 
-app.post('/api/ai/interview/turn', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/interview/turn', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { roundType, targetRole, mode, transcript, action, wpm, fillerWords } = req.body;
     let quotaGate: Awaited<ReturnType<typeof enforceQuotaOrReject>> = { allowed: true };
@@ -828,7 +986,7 @@ app.post('/api/ai/interview/turn', optionalAuth, async (req: AuthRequest, res) =
   }
 });
 
-app.post('/api/ai/placement/sprint', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/placement/sprint', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { targetRole, calculationInput, skills } = req.body;
     const report = calculateHeuristicPlacementScore(calculationInput);
@@ -844,7 +1002,7 @@ app.post('/api/ai/placement/sprint', optionalAuth, async (req: AuthRequest, res)
   }
 });
 
-app.post('/api/ai/projects/blueprint', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/projects/blueprint', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { domain, stackPrefs, targetRole } = req.body as {
       domain?: string;
@@ -881,7 +1039,7 @@ app.post('/api/ai/projects/blueprint', optionalAuth, async (req: AuthRequest, re
   }
 });
 
-app.post('/api/ai/startup/generate', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/ai/startup/generate', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { ideaOrDomain, targetMarket } = req.body as {
       ideaOrDomain?: string;

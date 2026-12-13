@@ -73,18 +73,18 @@ export const GlobalFocusBar: React.FC<GlobalFocusBarProps> = ({
       data-testid="global-focus-timer"
       className={`hidden items-center gap-2 rounded-lg border px-2.5 py-1 text-xs md:inline-flex whitespace-nowrap shrink-0 transition-colors ${
         running
-          ? 'border-[#7CE3FF]/50 bg-[#7CE3FF]/10 text-[#F4F4F5]'
-          : 'border-white/10 bg-[#12151C] text-[#C5C9D3]'
+          ? 'border-[#1D4ED8]/40 bg-[#EEF2FF] text-[#0F1419]'
+          : 'border-[#E2E6ED] bg-[#F8F9FB] text-[#334155]'
       }`}
     >
-      <Timer className={`h-3.5 w-3.5 shrink-0 ${running ? 'text-[#7CE3FF]' : 'text-[#8B8F9A]'}`} />
+      <Timer className={`h-3.5 w-3.5 shrink-0 ${running ? 'text-[#1D4ED8]' : 'text-[#525C6A]'}`} />
       <button
         type="button"
         onClick={handleCyclePreset}
         disabled={running}
         title="Click to switch focus block duration (15m / 25m / 50m)"
         aria-label="Focus timer clock"
-        className="font-mono text-xs font-semibold text-[#F4F4F5] tabular-nums disabled:cursor-default"
+        className="font-mono text-xs font-semibold text-[#0F1419] tabular-nums disabled:cursor-default"
       >
         {formatTimerClock(secondsLeft)}
       </button>
@@ -93,7 +93,7 @@ export const GlobalFocusBar: React.FC<GlobalFocusBarProps> = ({
         type="button"
         onClick={handleToggle}
         aria-label={running ? 'Pause focus timer' : 'Start focus timer'}
-        className="rounded p-1 text-[#7CE3FF] hover:bg-white/10"
+        className="rounded p-1 text-[#1D4ED8] hover:bg-[#1D4ED8]/10"
       >
         {running ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
       </button>
@@ -105,7 +105,7 @@ export const GlobalFocusBar: React.FC<GlobalFocusBarProps> = ({
             onClick={handleLogElapsedNow}
             aria-label="Log focus session now"
             title="Log elapsed focus time to daily goal"
-            className="rounded p-1 text-emerald-300 hover:bg-emerald-500/15"
+            className="rounded p-1 text-emerald-700 hover:bg-emerald-100"
           >
             <Check className="h-3 w-3" />
           </button>
@@ -113,14 +113,14 @@ export const GlobalFocusBar: React.FC<GlobalFocusBarProps> = ({
             type="button"
             onClick={handleReset}
             aria-label="Reset focus timer"
-            className="rounded p-1 text-[#8B8F9A] hover:bg-white/10 hover:text-[#F4F4F5]"
+            className="rounded p-1 text-[#525C6A] hover:bg-[#E2E6ED] hover:text-[#0F1419]"
           >
             <RotateCcw className="h-3 w-3" />
           </button>
         </>
       )}
 
-      <span className="border-l border-white/10 pl-2 font-mono text-[11px] text-[#8B8F9A] tabular-nums">
+      <span className="border-l border-[#E2E6ED] pl-2 font-mono text-[11px] text-[#525C6A] tabular-nums">
         {todayMinutes}/{dailyGoalMinutes}m
       </span>
     </div>

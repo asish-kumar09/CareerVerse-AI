@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BookOpen,
   Clock,
@@ -11,6 +12,11 @@ import {
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import { validateDocumentUpload } from '../utils/careerverse-engine.ts';
+import {
+  MotionStaggerGroup,
+  MotionStaggerItem,
+  STUDIO_EASE,
+} from './MotionPrimitives.tsx';
 import type {
   FlashcardItem,
   KnowledgeDelta,
@@ -35,6 +41,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
   onReviewFlashcard,
   onApplyDeltas,
 }) => {
+  const reducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'rag' | 'concept-map' | 'flashcards' | 'quiz'>('rag');
   const [selectedDocId, setSelectedDocId] = useState<string>(
     workspace.documents[0]?.id || '',
@@ -98,7 +105,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const validation = validateDocumentUpload(file.name, file.size, workspace.profile.planTier);
+    const validation = validateDocumentUpload(file.name, file.size, 'PRO');
     if (!validation.allowed) {
       setRagError(validation.reason || 'File failed quarantine validation.');
       return;
@@ -277,30 +284,30 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <MotionStaggerGroup className="space-y-6">
       {/* Header + Pomodoro Focus Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <MotionStaggerItem className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1419]">
             Study Assistant &amp; SM-2 Spaced Repetition
           </h1>
-          <p className="mt-1 text-sm text-[#C5C9D3]">
+          <p className="mt-1 text-sm text-[#334155]">
             Upload lecture notes for page-cited RAG Q&amp;A, conceptual quizzes, and SuperMemo-2 flashcard scheduling.
           </p>
         </div>
 
         {/* Pomodoro Bar */}
         <div className="flex items-center gap-3 cv-surface-3d rounded-xl px-4 py-2">
-          <Clock className="h-4 w-4 text-[#8B8F9A]" />
-          <span className="text-xs font-medium text-[#8B8F9A]">Focus Timer</span>
-          <span className="font-mono text-sm font-semibold text-[#F4F4F5] tabular-nums">
+          <Clock className="h-4 w-4 text-[#525C6A]" />
+          <span className="text-xs font-medium text-[#525C6A]">Focus Timer</span>
+          <span className="font-mono text-sm font-semibold text-[#0F1419] tabular-nums">
             {formatTimer(pomodoroSec)}
           </span>
           <button
             type="button"
             onClick={() => setPomodoroRunning((r) => !r)}
             aria-label={pomodoroRunning ? 'Pause focus timer' : 'Start focus timer'}
-            className="rounded-md border border-white/10 p-1.5 text-[#C5C9D3] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF]"
+            className="rounded-md border border-[#E2E6ED] p-1.5 text-[#334155] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8]"
           >
             {pomodoroRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </button>
@@ -311,16 +318,16 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               setPomodoroSec(25 * 60);
             }}
             aria-label="Reset focus timer"
-            className="rounded-md border border-white/10 p-1.5 text-[#C5C9D3] hover:border-white/25"
+            className="rounded-md border border-[#E2E6ED] p-1.5 text-[#334155] hover:border-[#94A3B8]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
-      </div>
+      </MotionStaggerItem>
 
       {/* Mode Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#12151C] p-1">
+      <MotionStaggerItem className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E2E6ED] bg-white p-1">
           {(
             [
               ['rag', 'Grounded RAG Q&A'],
@@ -336,7 +343,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === id
                   ? 'cv-btn-3d '
-                  : 'text-[#C5C9D3] hover:text-[#F4F4F5]'
+                  : 'text-[#334155] hover:text-[#0F1419]'
               }`}
             >
               {label}
@@ -345,7 +352,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="cursor-pointer rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-xs font-medium text-[#C5C9D3] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] whitespace-nowrap shrink-0">
+          <label className="cursor-pointer rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-medium text-[#334155] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] whitespace-nowrap shrink-0">
             Import File
             <input
               type="file"
@@ -357,25 +364,31 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
           <button
             type="button"
             onClick={() => setShowUploadForm((s) => !s)}
-            className="inline-flex items-center gap-1.5 rounded-lg cv-btn-3d px-3 py-2 text-xs font-medium  hover:bg-[#9CEBFF] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg cv-btn-3d px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0"
           >
             <FilePlus2 className="h-3.5 w-3.5" />
             Add Study Notes
           </button>
         </div>
-      </div>
+      </MotionStaggerItem>
 
       {uploadNotice && (
-        <p className="text-xs font-medium text-emerald-300">{uploadNotice}</p>
+        <p className="text-xs font-medium text-emerald-700">{uploadNotice}</p>
       )}
 
       {/* Add Document Inline Form */}
-      {showUploadForm && (
-        <form
-          onSubmit={handleSaveDocument}
-          className="space-y-4 cv-surface-3d rounded-xl p-6"
-        >
-          <h2 className="text-sm font-semibold text-[#F4F4F5]">
+      <AnimatePresence initial={false}>
+        {showUploadForm && (
+          <motion.form
+            key="study-upload-form"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: STUDIO_EASE }}
+            onSubmit={handleSaveDocument}
+            className="space-y-4 cv-surface-3d rounded-xl p-6"
+          >
+          <h2 className="text-sm font-semibold text-[#0F1419]">
             Index New Study Material
           </h2>
           <div className="grid grid-cols-1 gap-4">
@@ -385,7 +398,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
               placeholder="Document title (e.g., Computer_Networks_TCP_Congestion.md)"
-              className="rounded-lg border border-white/10 px-3.5 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+              className="rounded-lg border border-[#E2E6ED] px-3.5 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
             />
             <textarea
               required
@@ -393,36 +406,37 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               value={docContent}
               onChange={(e) => setDocContent(e.target.value)}
               placeholder="Paste lecture notes here. Optional: use '--- Page 1 ---' markers for exact page citations."
-              className="rounded-lg border border-white/10 px-3.5 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+              className="rounded-lg border border-[#E2E6ED] px-3.5 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowUploadForm(false)}
-              className="rounded-lg border border-white/10 px-4 py-2 text-xs font-medium text-[#C5C9D3]"
+              className="rounded-lg border border-[#E2E6ED] px-4 py-2 text-xs font-medium text-[#334155]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium  hover:bg-[#9CEBFF]"
+              className="rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium"
             >
               Index Document
             </button>
           </div>
-        </form>
-      )}
+          </motion.form>
+        )}
+      </AnimatePresence>
 
       {/* Document Library Selector + Main Workspace */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <MotionStaggerItem className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Document Sidebar */}
         <aside className="cv-surface-3d rounded-xl p-5 lg:col-span-4">
-          <h2 className="text-sm font-semibold text-[#F4F4F5]">Indexed Documents</h2>
-          <p className="mt-0.5 text-xs text-[#8B8F9A]">
+          <h2 className="text-sm font-semibold text-[#0F1419]">Indexed Documents</h2>
+          <p className="mt-0.5 text-xs text-[#525C6A]">
             Select a document to query or generate revision assets
           </p>
-          <div className="mt-4 divide-y divide-white/8">
+          <div className="mt-4 divide-y divide-[#E2E6ED]">
             {workspace.documents.map((doc) => {
               const active = selectedDoc?.id === doc.id;
               return (
@@ -431,16 +445,16 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   type="button"
                   onClick={() => setSelectedDocId(doc.id)}
                   className={`w-full py-3 text-left transition-colors ${
-                    active ? 'text-[#7CE3FF]' : 'text-[#C5C9D3] hover:text-[#F4F4F5]'
+                    active ? 'text-[#1D4ED8]' : 'text-[#334155] hover:text-[#0F1419]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{doc.title}</span>
-                    <span className="font-mono text-xs text-[#8B8F9A] shrink-0">
+                    <span className="font-mono text-xs text-[#525C6A] shrink-0">
                       {doc.pageCount}p
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#8B8F9A]">
+                  <p className="mt-1 line-clamp-2 text-xs text-[#525C6A]">
                     {doc.summary}
                   </p>
                 </button>
@@ -449,12 +463,12 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
           </div>
 
           {selectedDoc && (
-            <div className="mt-5 space-y-2 border-t border-white/8 pt-4">
+            <div className="mt-5 space-y-2 border-t border-[#E2E6ED] pt-4">
               <button
                 type="button"
                 disabled={conceptLoading}
                 onClick={handleGenerateConceptMap}
-                className="w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] disabled:opacity-50"
+                className="w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-medium text-[#0F1419] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] disabled:opacity-50"
               >
                 {conceptLoading ? 'Mapping Concepts...' : 'Build Summary & Concept Map'}
               </button>
@@ -462,7 +476,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                 type="button"
                 disabled={genLoading}
                 onClick={() => handleGenerate('QUIZ')}
-                className="w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] disabled:opacity-50"
+                className="w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-medium text-[#0F1419] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] disabled:opacity-50"
               >
                 {genLoading ? 'Generating...' : 'Generate Conceptual Quiz'}
               </button>
@@ -470,7 +484,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                 type="button"
                 disabled={genLoading}
                 onClick={() => handleGenerate('FLASHCARDS')}
-                className="w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] disabled:opacity-50"
+                className="w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-medium text-[#0F1419] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] disabled:opacity-50"
               >
                 {genLoading ? 'Generating...' : 'Extract SM-2 Flashcards'}
               </button>
@@ -481,18 +495,26 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
         {/* Active Study Panel */}
         <section className="cv-surface-3d rounded-xl p-6 lg:col-span-8">
           {ragError && (
-            <p className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/12 px-3 py-2 text-xs font-medium text-rose-300">
+            <p className="mb-4 rounded-lg border border-rose-200 bg-rose-500/12 px-3 py-2 text-xs font-medium text-rose-700">
               {ragError}
             </p>
           )}
 
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: STUDIO_EASE }}
+            >
           {activeTab === 'rag' && selectedDoc && (
             <div className="space-y-5">
               <div>
-                <p className="text-xs text-[#8B8F9A]">
+                <p className="text-xs text-[#525C6A]">
                   Active Source · {selectedDoc.title} · {selectedDoc.pageCount} pages
                 </p>
-                <h2 className="mt-1 text-base font-semibold text-[#F4F4F5]">
+                <h2 className="mt-1 text-base font-semibold text-[#0F1419]">
                   Ask Grounded Questions with Page Citations
                 </h2>
               </div>
@@ -504,12 +526,12 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   value={ragQuestion}
                   onChange={(e) => setRagQuestion(e.target.value)}
                   placeholder="e.g., What are the 4 Coffman conditions for deadlock and how does Banker's Algorithm avoid them?"
-                  className="flex-1 rounded-lg border border-white/10 px-3.5 py-2.5 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#E2E6ED] px-3.5 py-2.5 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={ragLoading || !ragQuestion.trim()}
-                  className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2.5 text-sm font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2.5 text-sm font-medium disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {ragLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   Ask Notes
@@ -517,11 +539,16 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               </form>
 
               {ragResult ? (
-                <div className="space-y-3 rounded-lg border border-white/10 bg-[#0F1218] p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8B8F9A]">
+                <motion.div
+                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, ease: STUDIO_EASE }}
+                  className="space-y-3 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525C6A]">
                     <span>
                       Grounding:{' '}
-                      <strong className={ragResult.groundedInNotes ? 'text-emerald-300' : 'text-amber-300'}>
+                      <strong className={ragResult.groundedInNotes ? 'text-emerald-700' : 'text-amber-700'}>
                         {ragResult.groundedInNotes ? 'Verified in Uploaded Notes' : 'Below 0.35 Similarity Threshold'}
                       </strong>
                     </span>
@@ -529,19 +556,19 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                       Top match similarity: {ragResult.maxSimilarity}
                     </span>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#F4F4F5] whitespace-pre-wrap">
+                  <p className="text-sm leading-relaxed text-[#0F1419] whitespace-pre-wrap">
                     {ragResult.answer}
                   </p>
                   {ragResult.citations.length > 0 && (
-                    <p className="border-t border-white/10 pt-2 font-mono text-xs text-[#7CE3FF]">
+                    <p className="border-t border-[#E2E6ED] pt-2 font-mono text-xs text-[#1D4ED8]">
                       Citations: {ragResult.citations.join(' · ')}
                     </p>
                   )}
-                </div>
+                </motion.div>
               ) : (
-                <div className="rounded-lg border border-white/8 bg-[#0F1218] p-5">
-                  <p className="text-xs font-medium text-[#8B8F9A]">Document Excerpt</p>
-                  <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#C5C9D3]">
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-5">
+                  <p className="text-xs font-medium text-[#525C6A]">Document Excerpt</p>
+                  <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#334155]">
                     {selectedDoc.content}
                   </pre>
                 </div>
@@ -553,10 +580,10 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-[#F4F4F5]">
+                  <h2 className="text-base font-semibold text-[#0F1419]">
                     Document Summary &amp; Concept Map
                   </h2>
-                  <p className="text-xs text-[#8B8F9A]">
+                  <p className="text-xs text-[#525C6A]">
                     Synthesizes structured takeaways and interlinked concept nodes from {selectedDoc.title}.
                   </p>
                 </div>
@@ -564,7 +591,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   type="button"
                   disabled={conceptLoading}
                   onClick={handleGenerateConceptMap}
-                  className="rounded-lg cv-btn-3d px-3.5 py-2 text-xs font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="rounded-lg cv-btn-3d px-3.5 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {conceptLoading ? 'Mapping...' : 'Generate AI Concept Map'}
                 </button>
@@ -572,13 +599,13 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
 
               {conceptMap ? (
                 <div className="space-y-5">
-                  <div className="rounded-lg border border-white/10 bg-[#0F1218] p-4">
-                    <p className="text-xs font-semibold text-[#F4F4F5]">Executive Summary</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#C5C9D3]">
+                  <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-4">
+                    <p className="text-xs font-semibold text-[#0F1419]">Executive Summary</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
                       {conceptMap.summary}
                     </p>
                     {conceptMap.keyTakeaways.length > 0 && (
-                      <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-[#C5C9D3]">
+                      <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-[#334155]">
                         {conceptMap.keyTakeaways.map((t, idx) => (
                           <li key={idx}>{t}</li>
                         ))}
@@ -590,14 +617,14 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                     {conceptMap.concepts.map((node, idx) => (
                       <div key={idx} className="cv-surface-3d rounded-xl p-4">
                         <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="text-sm font-semibold text-[#7CE3FF]">{node.term}</h3>
-                          <span className="text-[11px] font-medium text-[#8B8F9A]">{node.category}</span>
+                          <h3 className="text-sm font-semibold text-[#1D4ED8]">{node.term}</h3>
+                          <span className="text-[11px] font-medium text-[#525C6A]">{node.category}</span>
                         </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#C5C9D3]">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">
                           {node.definition}
                         </p>
                         {node.connectsTo.length > 0 && (
-                          <p className="mt-2.5 border-t border-white/8 pt-2 font-mono text-[11px] text-[#8B8F9A]">
+                          <p className="mt-2.5 border-t border-[#E2E6ED] pt-2 font-mono text-[11px] text-[#525C6A]">
                             Links → {node.connectsTo.join(' · ')}
                           </p>
                         )}
@@ -606,10 +633,10 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4 rounded-lg border border-white/8 bg-[#0F1218] p-5">
-                  <p className="text-xs font-semibold text-[#F4F4F5]">Indexed Document Overview</p>
-                  <p className="text-sm leading-relaxed text-[#C5C9D3]">{selectedDoc.summary}</p>
-                  <p className="text-xs text-[#8B8F9A]">
+                <div className="space-y-4 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-5">
+                  <p className="text-xs font-semibold text-[#0F1419]">Indexed Document Overview</p>
+                  <p className="text-sm leading-relaxed text-[#334155]">{selectedDoc.summary}</p>
+                  <p className="text-xs text-[#525C6A]">
                     Click &ldquo;Generate AI Concept Map&rdquo; to extract a full connected concept graph and exam takeaways.
                   </p>
                 </div>
@@ -621,56 +648,70 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-semibold text-[#F4F4F5]">
+                  <h2 className="text-base font-semibold text-[#0F1419]">
                     SuperMemo-2 Review Deck
                   </h2>
-                  <p className="text-xs text-[#8B8F9A]">
+                  <p className="text-xs text-[#525C6A]">
                     Recall rating (0–5) recalculates interval days and ease factor automatically.
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[#8B8F9A] tabular-nums">
+                <span className="font-mono text-xs text-[#525C6A] tabular-nums">
                   Card {workspace.flashcards.length > 0 ? (cardIndex % workspace.flashcards.length) + 1 : 0} / {workspace.flashcards.length}
                 </span>
               </div>
 
               {reviewNotice && (
-                <p className="text-xs font-medium text-emerald-300">{reviewNotice}</p>
+                <p className="text-xs font-medium text-emerald-700">{reviewNotice}</p>
               )}
 
               {activeCard ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-white/10 bg-[#0F1218] p-6">
-                    <div className="flex items-center justify-between text-xs text-[#8B8F9A]">
-                      <span>{activeCard.topic}</span>
-                      <span className="font-mono tabular-nums">
-                        EF {activeCard.easeFactor.toFixed(2)} · Interval {activeCard.intervalDays}d · Reps {activeCard.repetitions}
-                      </span>
-                    </div>
-                    <p className="mt-4 text-base font-medium leading-relaxed text-[#F4F4F5]">
-                      {activeCard.front}
-                    </p>
-
-                    {flipped ? (
-                      <div className="mt-5 border-t border-white/10 pt-4">
-                        <p className="text-xs font-medium text-[#8B8F9A]">Answer</p>
-                        <p className="mt-1 text-sm leading-relaxed text-[#F4F4F5]">
-                          {activeCard.back}
-                        </p>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeCard.id}
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: -14 }}
+                      transition={{ duration: 0.24, ease: STUDIO_EASE }}
+                      className="rounded-xl border border-[#E2E6ED] bg-[#F8F9FB] p-6"
+                    >
+                      <div className="flex items-center justify-between text-xs text-[#525C6A]">
+                        <span>{activeCard.topic}</span>
+                        <span className="font-mono tabular-nums">
+                          EF {activeCard.easeFactor.toFixed(2)} · Interval {activeCard.intervalDays}d · Reps {activeCard.repetitions}
+                        </span>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setFlipped(true)}
-                        className="mt-6 rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium  hover:bg-[#9CEBFF]"
-                      >
-                        Reveal Answer
-                      </button>
-                    )}
-                  </div>
+                      <p className="mt-4 text-base font-medium leading-relaxed text-[#0F1419]">
+                        {activeCard.front}
+                      </p>
+
+                      {flipped ? (
+                        <motion.div
+                          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.22, ease: STUDIO_EASE }}
+                          className="mt-5 border-t border-[#E2E6ED] pt-4"
+                        >
+                          <p className="text-xs font-medium text-[#525C6A]">Answer</p>
+                          <p className="mt-1 text-sm leading-relaxed text-[#0F1419]">
+                            {activeCard.back}
+                          </p>
+                        </motion.div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setFlipped(true)}
+                          className="mt-6 rounded-lg cv-btn-3d px-4 py-2 text-xs font-medium"
+                        >
+                          Reveal Answer
+                        </button>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
 
                   {flipped && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#C5C9D3]">
+                      <p className="text-xs font-medium text-[#334155]">
                         Rate your recall (SuperMemo-2):
                       </p>
                       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -688,8 +729,8 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                             onClick={() => handleRateFlashcard(btn.q)}
                             className={`rounded-lg border px-2 py-2 text-xs font-medium transition-colors ${
                               btn.q < 3
-                                ? 'border-rose-500/30 bg-rose-500/12 text-rose-300 hover:bg-rose-500/20'
-                                : 'border-white/10 bg-[#12151C] text-[#F4F4F5] hover:border-[#7CE3FF]/60 hover:text-[#7CE3FF]'
+                                ? 'border-rose-200 bg-rose-500/12 text-rose-700 hover:bg-rose-500/20'
+                                : 'border-[#E2E6ED] bg-white text-[#0F1419] hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
                             }`}
                           >
                             {btn.label}
@@ -702,7 +743,7 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               ) : (
                 <div className="py-10 text-center">
                   <BookOpen className="mx-auto h-8 w-8 text-slate-300" />
-                  <p className="mt-2 text-sm text-[#C5C9D3]">No flashcards yet.</p>
+                  <p className="mt-2 text-sm text-[#334155]">No flashcards yet.</p>
                 </div>
               )}
             </div>
@@ -712,10 +753,10 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-semibold text-[#F4F4F5]">
+                  <h2 className="text-base font-semibold text-[#0F1419]">
                     Conceptual Mastery Quiz
                   </h2>
-                  <p className="text-xs text-[#8B8F9A]">
+                  <p className="text-xs text-[#525C6A]">
                     Missed topics automatically log weak-node deltas in your Personal Knowledge Graph.
                   </p>
                 </div>
@@ -723,15 +764,15 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   type="button"
                   disabled={genLoading || !selectedDoc}
                   onClick={() => handleGenerate('QUIZ')}
-                  className="rounded-lg cv-btn-3d px-3 py-2 text-xs font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="rounded-lg cv-btn-3d px-3 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {genLoading ? 'Generating...' : 'New Quiz from Notes'}
                 </button>
               </div>
 
               {quizQuestions.length === 0 ? (
-                <div className="rounded-lg border border-white/8 bg-[#0F1218] p-8 text-center">
-                  <p className="text-sm text-[#C5C9D3]">
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-8 text-center">
+                  <p className="text-sm text-[#334155]">
                     Click &ldquo;New Quiz from Notes&rdquo; to generate conceptual multiple-choice questions from {selectedDoc?.title}.
                   </p>
                 </div>
@@ -740,8 +781,8 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                   {quizQuestions.map((q, qIdx) => {
                     const chosen = quizAnswers[q.id];
                     return (
-                      <div key={q.id} className="space-y-3 border-b border-white/8 pb-5 last:border-b-0">
-                        <p className="text-sm font-medium text-[#F4F4F5]">
+                      <div key={q.id} className="space-y-3 border-b border-[#E2E6ED] pb-5 last:border-b-0">
+                        <p className="text-sm font-medium text-[#0F1419]">
                           {qIdx + 1}. {q.question}
                         </p>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -759,12 +800,12 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                                 }
                                 className={`rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                                   isCorrect
-                                    ? 'border-emerald-500 bg-emerald-500/12 text-emerald-200'
+                                    ? 'border-emerald-500 bg-emerald-500/12 text-emerald-800'
                                     : isWrong
-                                      ? 'border-rose-500/45 bg-rose-500/12 text-rose-200'
+                                      ? 'border-rose-500/45 bg-rose-500/12 text-rose-800'
                                       : selected
-                                        ? 'border-[#7CE3FF] bg-[#7CE3FF]/10 text-[#7CE3FF]'
-                                        : 'border-white/10 bg-[#12151C] text-[#C5C9D3] hover:border-white/25'
+                                        ? 'border-[#1D4ED8] bg-[#EEF2FF] text-[#1D4ED8]'
+                                        : 'border-[#E2E6ED] bg-white text-[#334155] hover:border-[#94A3B8]'
                                 }`}
                               >
                                 {opt}
@@ -773,8 +814,8 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                           })}
                         </div>
                         {quizSubmitted && (
-                          <p className="text-xs text-[#C5C9D3]">
-                            <span className="font-semibold text-[#F4F4F5]">Explanation: </span>
+                          <p className="text-xs text-[#334155]">
+                            <span className="font-semibold text-[#0F1419]">Explanation: </span>
                             {q.explanation} {q.citation ? `(${q.citation})` : ''}
                           </p>
                         )}
@@ -786,12 +827,12 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
                     <button
                       type="button"
                       onClick={handleSubmitQuiz}
-                      className="rounded-lg cv-btn-3d px-5 py-2.5 text-sm font-medium  hover:bg-[#9CEBFF]"
+                      className="rounded-lg cv-btn-3d px-5 py-2.5 text-sm font-medium"
                     >
                       Submit Quiz &amp; Update PKG
                     </button>
                   ) : (
-                    <p className="text-sm font-semibold text-emerald-300">
+                    <p className="text-sm font-semibold text-emerald-700">
                       Score:{' '}
                       {
                         quizQuestions.filter((q) => quizAnswers[q.id] === q.correctIndex)
@@ -804,8 +845,10 @@ export const StudyAssistantView: React.FC<StudyAssistantViewProps> = ({
               )}
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </section>
-      </div>
-    </div>
+      </MotionStaggerItem>
+    </MotionStaggerGroup>
   );
 };

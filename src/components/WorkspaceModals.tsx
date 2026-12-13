@@ -11,8 +11,8 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { FREE_TIER_LIMITS } from '../utils/careerverse-engine.ts';
-import type { ModuleId, PlanTier, UserProfile, WorkspaceState } from '../types/careerverse.ts';
+import { getWorkspaceAccessSummary } from '../utils/onboarding-billing.ts';
+import type { ModuleId, UserProfile, WorkspaceState } from '../types/careerverse.ts';
 import { TiltCard3D } from './TiltCard3D.tsx';
 
 interface CommandItem {
@@ -147,9 +147,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     },
     {
       id: 'act-plan',
-      label: 'Manage Plan Quota (Free vs Pro) & Privacy Controls',
+      label: 'Free Forever Access, Usage Activity & GDPR Privacy',
       section: 'Account',
-      keywords: 'billing pro plan quota upgrade privacy gdpr erase',
+      keywords: 'free unlimited access privacy gdpr export erase usage',
       run: () => onOpenPlanModal(),
     },
     {
@@ -182,20 +182,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-20 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0F1419]/55 px-4 pt-20"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: -22, scale: 0.94, rotateX: 9 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            exit={{ opacity: 0, y: -14, scale: 0.96, rotateX: -5 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-            style={{ transformPerspective: 1000 }}
-            className="cv-surface-3d w-full max-w-lg overflow-hidden rounded-2xl"
+            initial={{ opacity: 0, y: -14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.16 }}
+            className="w-full max-w-lg overflow-hidden rounded-xl border border-[#E2E6ED] bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
-              <Search className="h-4 w-4 shrink-0 text-[#7CE3FF]" />
+            <div className="flex items-center gap-2.5 border-b border-[#E2E6ED] px-4 py-3">
+              <Search className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
               <input
                 type="text"
                 autoFocus
@@ -203,13 +202,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to module or action (e.g., Applications, Profile, Kanban)..."
-                className="flex-1 bg-transparent text-sm text-[#F4F4F5] placeholder:text-[#8B8F9A] focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-[#0F1419] placeholder:text-[#8A94A6] focus:outline-none"
               />
               <button
                 type="button"
                 aria-label="Close command palette"
                 onClick={onClose}
-                className="rounded-md p-1 text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]"
+                className="rounded-md p-1 text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -217,34 +216,30 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
             <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#8B8F9A]">
+                <p className="py-8 text-center text-xs text-[#525C6A]">
                   No matching modules or commands found.
                 </p>
               ) : (
-                filtered.map((cmd, idx) => (
-                  <motion.button
+                filtered.map((cmd) => (
+                  <button
                     key={cmd.id}
                     type="button"
-                    initial={{ opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: Math.min(idx * 0.015, 0.16), duration: 0.16 }}
-                    whileHover={{ x: 4 }}
                     onClick={() => {
                       cmd.run();
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#7CE3FF]/10 hover:text-[#7CE3FF]"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#EEF2FF] hover:text-[#1D4ED8]"
                   >
-                    <span className="font-medium text-[#F4F4F5]">{cmd.label}</span>
-                    <span className="font-mono text-[11px] text-[#8B8F9A]">{cmd.section}</span>
-                  </motion.button>
+                    <span className="font-medium text-[#0F1419]">{cmd.label}</span>
+                    <span className="font-mono text-[11px] text-[#525C6A]">{cmd.section}</span>
+                  </button>
                 ))
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/10 bg-[#0E1016] px-4 py-2 text-[11px] text-[#8B8F9A]">
+            <div className="flex items-center justify-between border-t border-[#E2E6ED] bg-[#F8F9FB] px-4 py-2 text-[11px] text-[#525C6A]">
               <span className="inline-flex items-center gap-1">
-                <Command className="h-3 w-3 text-[#7CE3FF]" />
+                <Command className="h-3 w-3 text-[#1D4ED8]" />
                 Press Cmd+K / Ctrl+K anytime
               </span>
               <span>Esc to close</span>
@@ -322,24 +317,23 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1419]/55 p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.95, rotateX: -6 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            style={{ transformPerspective: 1000 }}
-            className="cv-surface-3d w-full max-w-lg space-y-5 rounded-2xl p-6"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.16 }}
+            className="w-full max-w-lg space-y-5 rounded-xl border border-[#E2E6ED] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
+            <div className="flex items-start justify-between border-b border-[#E2E6ED] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#F4F4F5]">
+                <h2 className="font-display text-lg font-semibold text-[#0F1419]">
                   Personalize Your Workspace
                 </h2>
-                <p className="mt-0.5 text-xs text-[#8B8F9A]">
+                <p className="mt-0.5 text-xs text-[#525C6A]">
                   Set your real name, target role, GitHub handle, and daily deep-work goal.
                 </p>
               </div>
@@ -347,7 +341,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                 type="button"
                 aria-label="Close profile settings"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]"
+                className="rounded-lg p-1.5 text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -356,7 +350,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="prof-name">
+                  <label className="block text-xs font-semibold text-[#0F1419]" htmlFor="prof-name">
                     Your Name
                   </label>
                   <input
@@ -366,11 +360,11 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="e.g., Asish Kumar"
-                    className="mt-1 w-full rounded-lg border border-white/12 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="prof-github">
+                  <label className="block text-xs font-semibold text-[#0F1419]" htmlFor="prof-github">
                     GitHub Username
                   </label>
                   <input
@@ -379,14 +373,14 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     value={githubUsername}
                     onChange={(e) => setGithubUsername(e.target.value)}
                     placeholder="e.g., octocat"
-                    className="mt-1 w-full rounded-lg border border-white/12 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="prof-role">
+                  <label className="block text-xs font-semibold text-[#0F1419]" htmlFor="prof-role">
                     Target Role
                   </label>
                   <input
@@ -396,11 +390,11 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     placeholder="e.g., Full-Stack Software Engineer"
-                    className="mt-1 w-full rounded-lg border border-white/12 bg-[#0B0C10] px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#C5C9D3]" htmlFor="prof-goal">
+                  <label className="block text-xs font-semibold text-[#0F1419]" htmlFor="prof-goal">
                     Daily Focus Goal (min)
                   </label>
                   <input
@@ -411,7 +405,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     step={15}
                     value={dailyFocusGoalMin}
                     onChange={(e) => setDailyFocusGoalMin(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-white/12 bg-[#0B0C10] px-3 py-2 font-mono text-sm text-[#F4F4F5] tabular-nums focus:border-[#7CE3FF] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-2 font-mono text-sm text-[#0F1419] tabular-nums focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -420,7 +414,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-white/12 px-3.5 py-2 text-xs font-medium text-[#8B8F9A] hover:text-[#F4F4F5]"
+                  className="rounded-lg border border-[#CBD3DF] bg-white px-3.5 py-2 text-xs font-medium text-[#525C6A] hover:text-[#0F1419]"
                 >
                   Cancel
                 </button>
@@ -434,10 +428,9 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
               </div>
             </form>
 
-            {/* Workspace Data Mode Switcher: Start Clean vs Sample Reference */}
-            <div className="space-y-3 border-t border-white/10 pt-4">
-              <p className="text-xs font-semibold text-[#F4F4F5]">Workspace Data Mode</p>
-              <p className="text-xs text-[#8B8F9A]">
+            <div className="space-y-3 border-t border-[#E2E6ED] pt-4">
+              <p className="text-xs font-semibold text-[#0F1419]">Workspace Data Mode</p>
+              <p className="text-xs text-[#525C6A]">
                 Clear pre-loaded sample tasks, resumes, and applications to run your own clean personal workspace from scratch.
               </p>
 
@@ -446,7 +439,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmClean(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7CE3FF]/35 bg-[#7CE3FF]/10 px-3.5 py-2 text-xs font-medium text-[#7CE3FF] hover:bg-[#7CE3FF]/20"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#1D4ED8]/30 bg-[#EEF2FF] px-3.5 py-2 text-xs font-medium text-[#1D4ED8] hover:bg-[#E0E7FF]"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Start Clean Personal Workspace
@@ -456,7 +449,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmClean(false)}
-                      className="rounded-lg border border-white/12 px-3 py-1.5 text-xs text-[#8B8F9A]"
+                      className="rounded-lg border border-[#CBD3DF] px-3 py-1.5 text-xs text-[#525C6A]"
                     >
                       Cancel
                     </button>
@@ -471,7 +464,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                         });
                         onClose();
                       }}
-                      className="rounded-lg bg-[#7CE3FF] px-3 py-1.5 text-xs font-semibold text-[#0B0C10]"
+                      className="rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       Confirm Clean Start
                     </button>
@@ -484,7 +477,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                     onRestoreSampleWorkspace();
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#141821] px-3 py-2 text-xs font-medium text-[#8B8F9A] hover:text-[#F4F4F5]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD3DF] bg-[#F8F9FB] px-3 py-2 text-xs font-medium text-[#525C6A] hover:text-[#0F1419]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Load Starter Examples
@@ -503,7 +496,6 @@ interface PlanAndPrivacyModalProps {
   onClose: () => void;
   workspace: WorkspaceState;
   isSignedIn: boolean;
-  onUpdatePlanTier: (tier: PlanTier) => void;
   onExportGDPR: () => void;
   onEraseWorkspace: () => Promise<void>;
 }
@@ -513,14 +505,18 @@ export const PlanAndPrivacyModal: React.FC<PlanAndPrivacyModalProps> = ({
   onClose,
   workspace,
   isSignedIn,
-  onUpdatePlanTier,
   onExportGDPR,
   onEraseWorkspace,
 }) => {
   const [confirmErase, setConfirmErase] = useState(false);
   const [erasing, setErasing] = useState(false);
+  const access = getWorkspaceAccessSummary();
 
-  const isPro = workspace.profile.planTier === 'PRO';
+  useEffect(() => {
+    if (!open) {
+      setConfirmErase(false);
+    }
+  }, [open]);
 
   const handleConfirmErase = async () => {
     setErasing(true);
@@ -539,120 +535,116 @@ export const PlanAndPrivacyModal: React.FC<PlanAndPrivacyModalProps> = ({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Plan, Quota & Privacy Controls"
+          aria-label="Account Access & Privacy Controls"
+          data-testid="account-privacy-modal"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1419]/55 p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.94, rotateX: -6 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96, rotateX: 4 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-            style={{ transformPerspective: 1000 }}
-            className="cv-surface-3d w-full max-w-xl space-y-6 rounded-2xl p-6"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className="max-h-[90vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-xl border border-[#E2E6ED] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
+            <div className="flex items-start justify-between border-b border-[#E2E6ED] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#F4F4F5]">
-                  Plan Quota &amp; GDPR Privacy Controls
+                <h2 className="font-display text-lg font-semibold text-[#0F1419]">
+                  Account Access &amp; Privacy
                 </h2>
-                <p className="mt-0.5 text-xs text-[#8B8F9A]">
-                  Manage your CareerVerse tier, inspect live quotas, or exercise GDPR data rights.
+                <p className="mt-0.5 text-xs text-[#525C6A]">
+                  CareerVerse AI is 100% free with unlimited access and full GDPR data portability.
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close plan and privacy dialog"
+                aria-label="Close account and privacy dialog"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]"
+                className="rounded-lg p-1.5 text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Plan Comparison with unique 3D hover cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TiltCard3D
-                variant="float-depth"
-                maxTilt={7}
-                className={`rounded-xl p-4 ${
-                  !isPro ? '!border-[#7CE3FF]/50 !bg-[#7CE3FF]/8' : ''
-                }`}
-              >
-                <div className="flex items-baseline justify-between">
-                  <p className="text-sm font-semibold text-[#F4F4F5]">Free Tier</p>
-                  <span className="font-mono text-sm font-bold text-[#F4F4F5]">$0/mo</span>
-                </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-[#8B8F9A]">
-                  <li>{FREE_TIER_LIMITS.aiQueries} AI queries/day</li>
-                  <li>{FREE_TIER_LIMITS.resumeScans} Resume audits/week</li>
-                  <li>{FREE_TIER_LIMITS.mockInterviews} Mock interviews/week</li>
-                  <li>25MB document quarantine cap</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => onUpdatePlanTier('FREE')}
-                  disabled={!isPro}
-                  className="mt-4 w-full rounded-lg border border-white/12 bg-[#161A23] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-white/25 disabled:opacity-50"
-                >
-                  {!isPro ? 'Current Plan' : 'Switch to Free'}
-                </button>
-              </TiltCard3D>
+            <TiltCard3D
+              variant="float-depth"
+              maxTilt={3}
+              className="rounded-xl !border-[#1D4ED8]/30 !bg-[#F8FAFF] p-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-display text-base font-semibold text-[#0F1419]">
+                  {access.label} · Unlimited Access
+                </h3>
+                <span className="font-mono text-base font-bold text-[#1D4ED8]">
+                  {access.priceDisplay} / forever
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#525C6A]">{access.summary}</p>
+              <ul className="mt-4 grid grid-cols-1 gap-2 text-xs text-[#0F1419] sm:grid-cols-2">
+                <li className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
+                  Unlimited AI &amp; Voice Mock rounds
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
+                  Unlimited Resume &amp; GitHub audits
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
+                  {access.maxUploadMb}MB study document uploads
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
+                  No credit card or paywall lockouts
+                </li>
+              </ul>
+            </TiltCard3D>
 
-              <TiltCard3D
-                variant="prism-glare"
-                maxTilt={8}
-                className={`rounded-xl p-4 ${
-                  isPro ? '!border-[#7CE3FF]/60 !bg-[#7CE3FF]/10' : ''
-                }`}
-              >
-                <div className="flex items-baseline justify-between">
-                  <p className="text-sm font-semibold text-[#F4F4F5]">CareerVerse Pro</p>
-                  <span className="font-mono text-sm font-bold text-[#7CE3FF]">$12/mo</span>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#0F1419]">
+                Your Workspace Activity (Unlimited · No Caps)
+              </p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3">
+                  <p className="text-[11px] text-[#525C6A]">AI Queries</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-[#0F1419] tabular-nums">
+                    {workspace.quota.aiQueriesUsed}
+                  </p>
                 </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-[#8B8F9A]">
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#7CE3FF]" />
-                    Unlimited AI &amp; Voice Mock rounds
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#7CE3FF]" />
-                    Unlimited Resume &amp; GitHub cross-audits
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#7CE3FF]" />
-                    100MB document upload cap
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#7CE3FF]" />
-                    Priority frontier reasoning
-                  </li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => onUpdatePlanTier('PRO')}
-                  disabled={isPro}
-                  className="cv-btn-3d mt-4 w-full rounded-lg px-3 py-1.5 text-xs disabled:opacity-55"
-                >
-                  {isPro ? 'Active Pro Plan' : 'Activate Pro'}
-                </button>
-              </TiltCard3D>
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3">
+                  <p className="text-[11px] text-[#525C6A]">Resume Audits</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-[#0F1419] tabular-nums">
+                    {workspace.quota.resumeScansUsed}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3">
+                  <p className="text-[11px] text-[#525C6A]">Mock Interviews</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-[#0F1419] tabular-nums">
+                    {workspace.quota.mockInterviewsUsed}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] p-3">
+                  <p className="text-[11px] text-[#525C6A]">Quizzes Built</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-[#0F1419] tabular-nums">
+                    {workspace.quota.quizGenerationsUsed}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            {/* Live Reset Info + GDPR Controls */}
-            <div className="space-y-3 border-t border-white/10 pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8B8F9A]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#F4F4F5]">
-                  <ShieldCheck className="h-4 w-4 text-[#7CE3FF]" />
+            <div className="space-y-3 border-t border-[#E2E6ED] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525C6A]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1419]">
+                  <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" />
                   GDPR Data Portability &amp; Erasure
                 </span>
-                <span className="font-mono text-[11px] text-[#8B8F9A]">
-                  Quota resets {new Date(workspace.quota.resetAt).toUTCString().slice(0, 22)}
+                <span className="font-mono text-[11px] text-[#525C6A]">
+                  Private PostgreSQL account
                 </span>
               </div>
 
@@ -660,7 +652,7 @@ export const PlanAndPrivacyModal: React.FC<PlanAndPrivacyModalProps> = ({
                 <button
                   type="button"
                   onClick={onExportGDPR}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#161A23] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD3DF] bg-[#F8F9FB] px-3.5 py-2 text-xs font-medium text-[#0F1419] hover:border-[#0F1419]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Full Archive (JSON)
@@ -670,7 +662,7 @@ export const PlanAndPrivacyModal: React.FC<PlanAndPrivacyModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmErase(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-950/40 px-3.5 py-2 text-xs font-medium text-rose-300 hover:bg-rose-950/70"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     {isSignedIn ? 'Erase Cloud Account Data' : 'Reset Local Workspace'}
@@ -680,7 +672,7 @@ export const PlanAndPrivacyModal: React.FC<PlanAndPrivacyModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmErase(false)}
-                      className="rounded-lg border border-white/12 px-3 py-1.5 text-xs font-medium text-[#8B8F9A]"
+                      className="rounded-lg border border-[#CBD3DF] px-3 py-1.5 text-xs font-medium text-[#525C6A]"
                     >
                       Cancel
                     </button>

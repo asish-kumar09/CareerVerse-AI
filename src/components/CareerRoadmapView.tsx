@@ -141,10 +141,10 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F1419]">
           Career Coach &amp; Adaptive Roadmap
         </h1>
-        <p className="mt-1 text-sm text-[#C5C9D3]">
+        <p className="mt-1 text-sm text-[#334155]">
           Time-boxed weekly Theory, Hands-on Build, and Assessment Checkpoints synced with your Personal Knowledge Graph.
         </p>
       </div>
@@ -155,21 +155,21 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
         className="grid grid-cols-1 gap-4 cv-surface-3d rounded-xl p-5 sm:grid-cols-12 sm:items-end"
       >
         <div className="sm:col-span-5">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Target Role</label>
+          <label className="block text-xs font-medium text-[#334155]">Target Role</label>
           <input
             type="text"
             required
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-[#E2E6ED] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Horizon</label>
+          <label className="block text-xs font-medium text-[#334155]">Horizon</label>
           <select
             value={horizon}
             onChange={(e) => setHorizon(e.target.value as typeof horizon)}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-sm text-[#F4F4F5]"
+            className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-sm text-[#0F1419]"
           >
             <option value="30d">30 Days</option>
             <option value="90d">90 Days</option>
@@ -178,21 +178,21 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-[#C5C9D3]">Hours / Week</label>
+          <label className="block text-xs font-medium text-[#334155]">Hours / Week</label>
           <input
             type="number"
             min={4}
             max={45}
             value={weeklyHours}
             onChange={(e) => setWeeklyHours(Number(e.target.value))}
-            className="mt-1 w-full rounded-lg border border-white/10 px-3 py-2 font-mono text-sm text-[#F4F4F5] tabular-nums"
+            className="mt-1 w-full rounded-lg border border-[#E2E6ED] px-3 py-2 font-mono text-sm text-[#0F1419] tabular-nums"
           />
         </div>
         <div className="sm:col-span-3">
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium disabled:opacity-50 whitespace-nowrap"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Compass className="h-4 w-4" />}
             Generate Plan
@@ -201,7 +201,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
       </form>
 
       {error && (
-        <p className="rounded-lg border border-rose-500/30 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-300">
+        <p className="rounded-lg border border-rose-200 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-700">
           {error}
         </p>
       )}
@@ -219,12 +219,12 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             >
               <TiltCard3D variant={variants[idx % variants.length]} maxTilt={8} className="h-full rounded-xl p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#F4F4F5]">{p.role}</h2>
-                  <span className="font-mono text-sm font-semibold text-[#7CE3FF] tabular-nums">
+                  <h2 className="text-sm font-semibold text-[#0F1419]">{p.role}</h2>
+                  <span className="font-mono text-sm font-semibold text-[#1D4ED8] tabular-nums">
                     {p.fitScore}% fit
                   </span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#C5C9D3]">{p.reason}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#334155]">{p.reason}</p>
               </TiltCard3D>
             </motion.div>
           );
@@ -233,12 +233,12 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
 
       {/* Skill Gap Matrix (FR-04) */}
       <section className="cv-surface-3d rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] pb-4">
           <div>
-            <h2 className="text-base font-semibold text-[#F4F4F5]">
+            <h2 className="text-base font-semibold text-[#0F1419]">
               Role Skill Gap Matrix
             </h2>
-            <p className="text-xs text-[#8B8F9A]">
+            <p className="text-xs text-[#525C6A]">
               Compares your Personal Knowledge Graph mastery against {targetRole} hiring benchmarks
             </p>
           </div>
@@ -246,7 +246,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[#8B8F9A]">
+              <tr className="border-b border-[#E2E6ED] text-[#525C6A]">
                 <th className="py-2 pr-4 font-medium">Skill</th>
                 <th className="py-2 px-3 font-medium">Category</th>
                 <th className="py-2 px-3 font-medium text-right">Current</th>
@@ -255,27 +255,27 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 <th className="py-2 pl-3 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/8">
+            <tbody className="divide-y divide-[#E2E6ED]">
               {skillGapRows.map((row) => (
                 <tr key={row.skillName}>
-                  <td className="py-2.5 pr-4 font-medium text-[#F4F4F5]">{row.skillName}</td>
-                  <td className="py-2.5 px-3 text-[#8B8F9A]">{row.category}</td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#F4F4F5]">
+                  <td className="py-2.5 pr-4 font-medium text-[#0F1419]">{row.skillName}</td>
+                  <td className="py-2.5 px-3 text-[#525C6A]">{row.category}</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0F1419]">
                     {row.currentMastery}%
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#8B8F9A]">
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#525C6A]">
                     {row.targetBenchmark}%
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-rose-300">
+                  <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-rose-700">
                     {row.gap > 0 ? `-${row.gap}%` : '0%'}
                   </td>
                   <td
                     className={`py-2.5 pl-3 font-medium ${
                       row.status === 'Priority Gap'
-                        ? 'text-rose-300'
+                        ? 'text-rose-700'
                         : row.status === 'Close Gap'
-                          ? 'text-amber-300'
-                          : 'text-emerald-300'
+                          ? 'text-amber-700'
+                          : 'text-emerald-700'
                     }`}
                   >
                     {row.status}
@@ -289,12 +289,12 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
 
       {/* Milestone Filter + List / Kanban Board */}
       <section className="cv-surface-3d rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] pb-4">
           <div>
-            <h2 className="text-base font-semibold text-[#F4F4F5]">
+            <h2 className="text-base font-semibold text-[#0F1419]">
               Actionable Milestones
             </h2>
-            <p className="text-xs text-[#8B8F9A]">
+            <p className="text-xs text-[#525C6A]">
               Marking a milestone Done immediately boosts the linked skill in your PKG (+4% mastery)
             </p>
           </div>
@@ -302,17 +302,17 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             <button
               type="button"
               onClick={() => setShowCustomForm((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#7CE3FF]/35 bg-[#7CE3FF]/10 px-2.5 py-1.5 text-xs font-medium text-[#7CE3FF] hover:bg-[#7CE3FF]/20 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF2FF] px-2.5 py-1.5 text-xs font-medium text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5" />
               {showCustomForm ? 'Close' : 'Add Milestone'}
             </button>
-            <div className="flex items-center gap-1 rounded-lg bg-[#171B24] p-1">
+            <div className="flex items-center gap-1 rounded-lg bg-[#F8F9FB] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                  viewMode === 'list' ? 'bg-[#12151C] text-[#F4F4F5] shadow-xs' : 'text-[#C5C9D3]'
+                  viewMode === 'list' ? 'bg-white text-[#0F1419] shadow-xs' : 'text-[#334155]'
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -322,7 +322,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 type="button"
                 onClick={() => setViewMode('kanban')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                  viewMode === 'kanban' ? 'bg-[#12151C] text-[#F4F4F5] shadow-xs' : 'text-[#C5C9D3]'
+                  viewMode === 'kanban' ? 'bg-white text-[#0F1419] shadow-xs' : 'text-[#334155]'
                 }`}
               >
                 <Columns3 className="h-3.5 w-3.5" />
@@ -330,7 +330,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               </button>
             </div>
             {viewMode === 'list' && (
-              <div className="flex items-center gap-1 rounded-lg bg-[#171B24] p-1">
+              <div className="flex items-center gap-1 rounded-lg bg-[#F8F9FB] p-1">
                 {(
                   [
                     ['ALL', 'All'],
@@ -345,8 +345,8 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     onClick={() => setFilterStatus(st)}
                     className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       filterStatus === st
-                        ? 'bg-[#12151C] text-[#F4F4F5] shadow-xs'
-                        : 'text-[#C5C9D3] hover:text-[#F4F4F5]'
+                        ? 'bg-white text-[#0F1419] shadow-xs'
+                        : 'text-[#334155] hover:text-[#0F1419]'
                     }`}
                   >
                     {label}
@@ -360,10 +360,10 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
         {showCustomForm && (
           <form
             onSubmit={handleAddCustomMilestone}
-            className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[#7CE3FF]/25 bg-[#0B0C10] p-4 sm:grid-cols-12 sm:items-end"
+            className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[#1D4ED8]/25 bg-[#F8F9FB] p-4 sm:grid-cols-12 sm:items-end"
           >
             <div className="sm:col-span-5">
-              <label className="block text-[11px] font-medium text-[#8B8F9A]" htmlFor="ms-title">
+              <label className="block text-[11px] font-medium text-[#525C6A]" htmlFor="ms-title">
                 Milestone Title
               </label>
               <input
@@ -373,11 +373,11 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
                 placeholder="e.g., Implement JWT refresh rotation & unit tests"
-                className="mt-1 w-full rounded-lg border border-white/12 bg-[#12151C] px-3 py-1.5 text-xs text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-1.5 text-xs text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3">
-              <label className="block text-[11px] font-medium text-[#8B8F9A]" htmlFor="ms-skill">
+              <label className="block text-[11px] font-medium text-[#525C6A]" htmlFor="ms-skill">
                 Linked Skill
               </label>
               <input
@@ -385,18 +385,18 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 type="text"
                 value={customSkill}
                 onChange={(e) => setCustomSkill(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/12 bg-[#12151C] px-3 py-1.5 text-xs text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-1.5 text-xs text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-[#8B8F9A]" htmlFor="ms-type">
+              <label className="block text-[11px] font-medium text-[#525C6A]" htmlFor="ms-type">
                 Type
               </label>
               <select
                 id="ms-type"
                 value={customType}
                 onChange={(e) => setCustomType(e.target.value as RoadmapMilestone['taskType'])}
-                className="mt-1 w-full rounded-lg border border-white/12 bg-[#12151C] px-2.5 py-1.5 text-xs text-[#F4F4F5]"
+                className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-2.5 py-1.5 text-xs text-[#0F1419]"
               >
                 <option value="THEORY">Theory</option>
                 <option value="BUILD">Build</option>
@@ -404,7 +404,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-[#8B8F9A]" htmlFor="ms-week">
+              <label className="block text-[11px] font-medium text-[#525C6A]" htmlFor="ms-week">
                 Week #
               </label>
               <input
@@ -414,7 +414,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 max={52}
                 value={customWeek}
                 onChange={(e) => setCustomWeek(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-white/12 bg-[#12151C] px-2.5 py-1.5 font-mono text-xs text-[#F4F4F5] tabular-nums"
+                className="mt-1 w-full rounded-lg border border-[#CBD3DF] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1419] tabular-nums"
               />
             </div>
             <div className="sm:col-span-10">
@@ -424,7 +424,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 value={customDesc}
                 onChange={(e) => setCustomDesc(e.target.value)}
                 placeholder="Success criteria or deliverable link (optional)..."
-                className="w-full rounded-lg border border-white/12 bg-[#12151C] px-3 py-1.5 text-xs text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD3DF] bg-white px-3 py-1.5 text-xs text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -436,7 +436,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
         )}
 
         {viewMode === 'list' ? (
-          <div className="mt-4 divide-y divide-white/8">
+          <div className="mt-4 divide-y divide-[#E2E6ED]">
             {filtered.map((m, idx) => (
               <motion.div
                 key={m.id}
@@ -447,17 +447,17 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-[#8B8F9A]">
+                  <p className="text-xs text-[#525C6A]">
                     Week {m.weekNumber} · {m.taskType} · {m.skillTag}
                   </p>
                   <h3
                     className={`mt-1 text-sm font-semibold ${
-                      m.status === 'DONE' ? 'text-[#8B8F9A] line-through' : 'text-[#F4F4F5]'
+                      m.status === 'DONE' ? 'text-[#525C6A] line-through' : 'text-[#0F1419]'
                     }`}
                   >
                     {m.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[#C5C9D3]">{m.description}</p>
+                  <p className="mt-1 text-xs text-[#334155]">{m.description}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
@@ -466,8 +466,8 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     onClick={() => onUpdateMilestoneStatus(m.id, 'TODO')}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                       m.status === 'TODO'
-                        ? 'border-white/25 bg-slate-900 text-white'
-                        : 'border-white/10 text-[#C5C9D3] hover:border-white/25'
+                        ? 'border-[#94A3B8] bg-slate-900 text-white'
+                        : 'border-[#E2E6ED] text-[#334155] hover:border-[#94A3B8]'
                     }`}
                   >
                     <Circle className="h-3 w-3" />
@@ -480,7 +480,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                       m.status === 'IN_PROGRESS'
                         ? 'border-amber-600 bg-amber-600 text-white'
-                        : 'border-white/10 text-[#C5C9D3] hover:border-white/25'
+                        : 'border-[#E2E6ED] text-[#334155] hover:border-[#94A3B8]'
                     }`}
                   >
                     <Clock className="h-3 w-3" />
@@ -493,7 +493,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                       m.status === 'DONE'
                         ? 'border-emerald-600 bg-emerald-600 text-white'
-                        : 'border-white/10 text-[#C5C9D3] hover:border-white/25'
+                        : 'border-[#E2E6ED] text-[#334155] hover:border-[#94A3B8]'
                     }`}
                   >
                     <CheckCircle2 className="h-3 w-3" />
@@ -504,7 +504,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                       type="button"
                       aria-label={`Delete milestone ${m.title}`}
                       onClick={() => onDeleteMilestone(m.id)}
-                      className="rounded-lg border border-white/10 p-1.5 text-[#8B8F9A] hover:border-rose-500/35 hover:text-rose-300"
+                      className="rounded-lg border border-[#E2E6ED] p-1.5 text-[#525C6A] hover:border-rose-500/35 hover:text-rose-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -524,27 +524,27 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             ).map(([colStatus, colTitle]) => {
               const colItems = workspace.milestones.filter((m) => m.status === colStatus);
               return (
-                <div key={colStatus} className="rounded-xl border border-white/10 bg-[#0F1218] p-4">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                    <h3 className="text-xs font-semibold text-[#F4F4F5]">{colTitle}</h3>
-                    <span className="font-mono text-xs text-[#8B8F9A] tabular-nums">
+                <div key={colStatus} className="rounded-xl border border-[#E2E6ED] bg-[#F8F9FB] p-4">
+                  <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-2.5">
+                    <h3 className="text-xs font-semibold text-[#0F1419]">{colTitle}</h3>
+                    <span className="font-mono text-xs text-[#525C6A] tabular-nums">
                       {colItems.length}
                     </span>
                   </div>
                   <div className="mt-3 space-y-3">
                     {colItems.map((m) => (
-                      <div key={m.id} className="rounded-lg border border-white/10 bg-[#12151C] p-3.5 space-y-2">
-                        <p className="text-[11px] text-[#8B8F9A]">
+                      <div key={m.id} className="rounded-lg border border-[#E2E6ED] bg-white p-3.5 space-y-2">
+                        <p className="text-[11px] text-[#525C6A]">
                           W{m.weekNumber} · {m.taskType} · {m.skillTag}
                         </p>
-                        <p className="text-xs font-semibold text-[#F4F4F5]">{m.title}</p>
-                        <p className="text-xs text-[#C5C9D3]">{m.description}</p>
+                        <p className="text-xs font-semibold text-[#0F1419]">{m.title}</p>
+                        <p className="text-xs text-[#334155]">{m.description}</p>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {colStatus !== 'TODO' && (
                             <button
                               type="button"
                               onClick={() => onUpdateMilestoneStatus(m.id, 'TODO')}
-                              className="rounded border border-white/10 px-2 py-0.5 text-[11px] font-medium text-[#C5C9D3] hover:border-white/25"
+                              className="rounded border border-[#E2E6ED] px-2 py-0.5 text-[11px] font-medium text-[#334155] hover:border-[#94A3B8]"
                             >
                               Move to To Do
                             </button>
@@ -553,7 +553,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateMilestoneStatus(m.id, 'IN_PROGRESS')}
-                              className="rounded border border-white/10 px-2 py-0.5 text-[11px] font-medium text-amber-300 hover:border-amber-400/45"
+                              className="rounded border border-[#E2E6ED] px-2 py-0.5 text-[11px] font-medium text-amber-700 hover:border-amber-400/45"
                             >
                               Start
                             </button>
@@ -562,7 +562,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateMilestoneStatus(m.id, 'DONE')}
-                              className="rounded border border-emerald-500/30 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20"
+                              className="rounded border border-emerald-200 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-500/20"
                             >
                               Complete (+4%)
                             </button>
@@ -571,7 +571,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                       </div>
                     ))}
                     {colItems.length === 0 && (
-                      <p className="py-4 text-center text-xs text-[#8B8F9A]">No milestones</p>
+                      <p className="py-4 text-center text-xs text-[#525C6A]">No milestones</p>
                     )}
                   </div>
                 </div>

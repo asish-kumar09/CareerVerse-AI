@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Code2, Loader2, ShieldAlert } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import { runStaticCodePreCheck } from '../utils/careerverse-engine.ts';
+import {
+  MotionStaggerGroup,
+  MotionStaggerItem,
+  STUDIO_EASE,
+} from './MotionPrimitives.tsx';
 import type {
   CodingSubmission,
   KnowledgeDelta,
@@ -76,6 +82,7 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
   onAddSubmission,
   onApplyDeltas,
 }) => {
+  const reducedMotion = useReducedMotion();
   const [language, setLanguage] = useState('TypeScript');
   const [problemTitle, setProblemTitle] = useState('Order Query Security + Coin Change DP');
   const [code, setCode] = useState(DEFAULT_SAMPLE_CODE);
@@ -140,13 +147,13 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <MotionStaggerGroup className="space-y-6">
+      <MotionStaggerItem className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1419]">
             Coding Mentor &amp; OWASP Pre-Check
           </h1>
-          <p className="mt-1 text-sm text-[#C5C9D3]">
+          <p className="mt-1 text-sm text-[#334155]">
             Run instant static security and cyclomatic complexity checks, followed by Big-O analysis and progressive DSA hints.
           </p>
         </div>
@@ -161,21 +168,21 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
                 setCode(preset.code);
                 setPrecheck(null);
               }}
-              className="rounded-lg border border-white/10 bg-[#12151C] px-2.5 py-1.5 text-xs font-medium text-[#C5C9D3] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF]"
+              className="rounded-lg border border-[#E2E6ED] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8]"
             >
               {preset.title.split(' ')[0]} {preset.title.split(' ')[1]}
             </button>
           ))}
         </div>
-      </div>
+      </MotionStaggerItem>
 
       {error && (
-        <p className="rounded-lg border border-rose-500/30 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-300" role="alert">
+        <p className="rounded-lg border border-rose-200 bg-rose-500/12 px-4 py-2.5 text-xs font-medium text-rose-700" role="alert">
           {error}
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <MotionStaggerItem className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Code Editor */}
         <form
           onSubmit={handleFullAIReview}
@@ -183,22 +190,22 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#C5C9D3]">
+              <label className="block text-xs font-medium text-[#334155]">
                 Problem / File Context
               </label>
               <input
                 type="text"
                 value={problemTitle}
                 onChange={(e) => setProblemTitle(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-[#F4F4F5] focus:border-[#7CE3FF] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] px-3 py-2 text-sm text-[#0F1419] focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C5C9D3]">Language</label>
+              <label className="block text-xs font-medium text-[#334155]">Language</label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#12151C] px-3 py-2 text-sm text-[#F4F4F5]"
+                className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-sm text-[#0F1419]"
               >
                 <option value="TypeScript">TypeScript</option>
                 <option value="Python">Python</option>
@@ -210,14 +217,14 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#C5C9D3]">Source Code</label>
+            <label className="block text-xs font-medium text-[#334155]">Source Code</label>
             <textarea
               rows={15}
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 focus:border-[#7CE3FF] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-[#E2E6ED] bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
 
@@ -225,15 +232,15 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
             <button
               type="button"
               onClick={handleStaticPreCheck}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#12151C] px-4 py-2 text-sm font-medium text-[#F4F4F5] hover:border-[#7CE3FF]/45 hover:text-[#7CE3FF] whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#E2E6ED] bg-white px-4 py-2 text-sm font-medium text-[#0F1419] hover:border-[#1D4ED8]/45 hover:text-[#1D4ED8] whitespace-nowrap"
             >
-              <ShieldAlert className="h-4 w-4 text-amber-300" />
+              <ShieldAlert className="h-4 w-4 text-amber-700" />
               Run Static OWASP Pre-Check
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium  hover:bg-[#9CEBFF] disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg cv-btn-3d px-4 py-2 text-sm font-medium disabled:opacity-50 whitespace-nowrap"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Code2 className="h-4 w-4" />}
               Run AI Code &amp; Big-O Review
@@ -243,77 +250,94 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
 
         {/* Right: Pre-Check & AI Analysis */}
         <div className="space-y-6 lg:col-span-5">
-          {precheck && (
-            <section className="cv-surface-3d rounded-xl p-6">
-              <div className="flex items-center justify-between border-b border-white/8 pb-3">
-                <h2 className="text-base font-semibold text-[#F4F4F5]">
+          <AnimatePresence initial={false}>
+            {precheck && (
+              <motion.section
+                key="precheck-panel"
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.26, ease: STUDIO_EASE }}
+                className="cv-surface-3d rounded-xl p-6"
+              >
+              <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-3">
+                <h2 className="text-base font-semibold text-[#0F1419]">
                   Static Security &amp; AST Pre-Check
                 </h2>
-                <span className="font-mono text-xs font-semibold text-[#C5C9D3] tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#334155] tabular-nums">
                   Complexity {precheck.cyclomaticComplexity} · {precheck.lineCount} lines
                 </span>
               </div>
 
               {precheck.securityFlags.length === 0 ? (
-                <div className="mt-4 flex items-center gap-2 text-sm text-emerald-300">
+                <div className="mt-4 flex items-center gap-2 text-sm text-emerald-700">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>Zero OWASP static vulnerabilities detected.</span>
                 </div>
               ) : (
-                <div className="mt-4 divide-y divide-white/8">
+                <div className="mt-4 divide-y divide-[#E2E6ED]">
                   {precheck.securityFlags.map((flag, i) => (
                     <div key={i} className="py-3 first:pt-0 last:pb-0">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-rose-300">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-rose-700">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                         <span>{flag.rule}</span>
                         {flag.line && (
-                          <span className="font-mono text-[#8B8F9A]">Line {flag.line}</span>
+                          <span className="font-mono text-[#525C6A]">Line {flag.line}</span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-[#C5C9D3]">{flag.message}</p>
+                      <p className="mt-1 text-xs text-[#334155]">{flag.message}</p>
                     </div>
                   ))}
                 </div>
               )}
-            </section>
-          )}
+              </motion.section>
+            )}
+          </AnimatePresence>
 
-          {review && (
-            <section className="cv-surface-3d rounded-xl p-6 space-y-5">
-              <div className="flex items-start justify-between border-b border-white/8 pb-4">
+          <AnimatePresence mode="wait">
+            {review && (
+              <motion.section
+                key={review.id}
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: STUDIO_EASE }}
+                className="cv-surface-3d rounded-xl p-6 space-y-5"
+              >
+              <div className="flex items-start justify-between border-b border-[#E2E6ED] pb-4">
                 <div>
-                  <p className="text-xs text-[#8B8F9A]">{review.language} · {review.problemTitle}</p>
-                  <h2 className="mt-0.5 text-base font-semibold text-[#F4F4F5]">
+                  <p className="text-xs text-[#525C6A]">{review.language} · {review.problemTitle}</p>
+                  <h2 className="mt-0.5 text-base font-semibold text-[#0F1419]">
                     Complexity &amp; Engineering Review
                   </h2>
                 </div>
-                <span className="font-mono text-2xl font-bold text-[#7CE3FF] tabular-nums">
+                <span className="font-mono text-2xl font-bold text-[#1D4ED8] tabular-nums">
                   {review.qualityScore}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 border-b border-white/8 pb-4">
+              <div className="grid grid-cols-2 gap-4 border-b border-[#E2E6ED] pb-4">
                 <div>
-                  <p className="text-xs text-[#8B8F9A]">Time Complexity</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#F4F4F5]">
+                  <p className="text-xs text-[#525C6A]">Time Complexity</p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-[#0F1419]">
                     {review.timeBigO}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#8B8F9A]">Space Complexity</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#F4F4F5]">
+                  <p className="text-xs text-[#525C6A]">Space Complexity</p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-[#0F1419]">
                     {review.spaceBigO}
                   </p>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#C5C9D3]">{review.reviewSummary}</p>
+              <p className="text-sm leading-relaxed text-[#334155]">{review.reviewSummary}</p>
 
               {/* Progressive DSA Hints */}
               {review.hints && (
-                <div className="space-y-3 border-t border-white/8 pt-4">
+                <div className="space-y-3 border-t border-[#E2E6ED] pt-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold text-[#F4F4F5]">
+                    <h3 className="text-xs font-semibold text-[#0F1419]">
                       Progressive DSA Hints
                     </h3>
                     <div className="flex gap-1">
@@ -325,7 +349,7 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
                           className={`rounded px-2 py-1 text-xs font-medium ${
                             revealedHintLevel >= lvl
                               ? 'cv-btn-3d '
-                              : 'border border-white/10 text-[#C5C9D3]'
+                              : 'border border-[#E2E6ED] text-[#334155]'
                           }`}
                         >
                           L{lvl}
@@ -334,34 +358,34 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
                     </div>
                   </div>
                   {revealedHintLevel >= 1 && (
-                    <p className="text-xs text-[#C5C9D3]">
-                      <strong className="text-[#F4F4F5]">Level 1 (Pattern):</strong> {review.hints.level1Pattern}
+                    <p className="text-xs text-[#334155]">
+                      <strong className="text-[#0F1419]">Level 1 (Pattern):</strong> {review.hints.level1Pattern}
                     </p>
                   )}
                   {revealedHintLevel >= 2 && (
-                    <p className="text-xs text-[#C5C9D3]">
-                      <strong className="text-[#F4F4F5]">Level 2 (Data Structure):</strong> {review.hints.level2DataStructure}
+                    <p className="text-xs text-[#334155]">
+                      <strong className="text-[#0F1419]">Level 2 (Data Structure):</strong> {review.hints.level2DataStructure}
                     </p>
                   )}
                   {revealedHintLevel >= 3 && (
-                    <p className="text-xs text-[#C5C9D3]">
-                      <strong className="text-[#F4F4F5]">Level 3 (Optimal Approach):</strong> {review.hints.level3OptimalApproach}
+                    <p className="text-xs text-[#334155]">
+                      <strong className="text-[#0F1419]">Level 3 (Optimal Approach):</strong> {review.hints.level3OptimalApproach}
                     </p>
                   )}
                 </div>
               )}
 
               {review.refactoredCode && (
-                <div className="border-t border-white/8 pt-4">
+                <div className="border-t border-[#E2E6ED] pt-4">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5]">
-                      <Code2 className="h-3.5 w-3.5 text-[#7CE3FF]" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F1419]">
+                      <Code2 className="h-3.5 w-3.5 text-[#1D4ED8]" />
                       <span>Refactored Optimal Code</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCode(review.refactoredCode || code)}
-                      className="text-xs font-medium text-[#7CE3FF] hover:text-[#7CE3FF]"
+                      className="text-xs font-medium text-[#1D4ED8] hover:text-[#1D4ED8]"
                     >
                       Load into Editor
                     </button>
@@ -371,15 +395,16 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
                   </pre>
                 </div>
               )}
-            </section>
-          )}
+              </motion.section>
+            )}
+          </AnimatePresence>
 
           {workspace.codingSubmissions.length > 0 && (
             <section className="cv-surface-3d rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-[#F4F4F5]">
+              <h2 className="text-sm font-semibold text-[#0F1419]">
                 Recent Submissions ({workspace.codingSubmissions.length})
               </h2>
-              <div className="mt-3 divide-y divide-white/8">
+              <div className="mt-3 divide-y divide-[#E2E6ED]">
                 {workspace.codingSubmissions.slice(0, 5).map((sub) => (
                   <button
                     key={sub.id}
@@ -390,15 +415,15 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
                       setLanguage(sub.language);
                       setCode(sub.code);
                     }}
-                    className="flex w-full items-center justify-between py-2 text-left text-xs hover:text-[#7CE3FF]"
+                    className="flex w-full items-center justify-between py-2 text-left text-xs hover:text-[#1D4ED8]"
                   >
                     <div className="min-w-0 pr-3">
-                      <p className="truncate font-semibold text-[#F4F4F5]">{sub.problemTitle}</p>
-                      <p className="font-mono text-[#8B8F9A]">
+                      <p className="truncate font-semibold text-[#0F1419]">{sub.problemTitle}</p>
+                      <p className="font-mono text-[#525C6A]">
                         {sub.language} · {sub.timeBigO} / {sub.spaceBigO}
                       </p>
                     </div>
-                    <span className="font-mono font-semibold text-[#7CE3FF] tabular-nums shrink-0">
+                    <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums shrink-0">
                       {sub.qualityScore}/100
                     </span>
                   </button>
@@ -407,7 +432,7 @@ export const CodingMentorView: React.FC<CodingMentorViewProps> = ({
             </section>
           )}
         </div>
-      </div>
-    </div>
+      </MotionStaggerItem>
+    </MotionStaggerGroup>
   );
 };

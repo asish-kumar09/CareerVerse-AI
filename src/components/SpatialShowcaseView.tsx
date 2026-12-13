@@ -83,7 +83,7 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
         <Suspense
           fallback={
             <div className="cv-canvas-shell flex h-full w-full items-center justify-center rounded-2xl">
-              <span className="font-mono text-xs text-[#8B8F9A]">
+              <span className="font-mono text-xs text-[#525C6A]">
                 Initializing 3D Studio Viewport…
               </span>
             </div>
@@ -109,13 +109,13 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
           className="flex min-h-[55vh] items-center lg:min-h-[82vh]"
         >
           <div className="cv-surface-3d pointer-events-auto max-w-md rounded-2xl p-7 sm:p-8">
-            <p className="font-mono text-xs text-[#7CE3FF]">
+            <p className="font-mono text-xs text-[#1D4ED8]">
               01 · CareerVerse Spatial Architecture
             </p>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#F4F4F5] sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#0F1419] sm:text-5xl">
               Your career graph, rendered in real time.
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-[#8B8F9A]">
+            <p className="mt-4 text-sm leading-relaxed text-[#525C6A]">
               Every study flashcard, code audit, resume bullet, and voice interview
               updates one unified interactive skill model.
             </p>
@@ -131,9 +131,9 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
               <button
                 type="button"
                 onClick={() => jumpToStage('stage-exploded', 'exploded', 0.5)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/12 bg-[#12151C]/90 px-4 py-3 text-sm font-medium text-[#F4F4F5] transition-colors hover:border-[#7CE3FF]/45 whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CBD3DF] bg-white px-4 py-3 text-sm font-medium text-[#0F1419] transition-colors hover:border-[#1D4ED8]/45 whitespace-nowrap"
               >
-                <Layers className="h-4 w-4 text-[#7CE3FF]" />
+                <Layers className="h-4 w-4 text-[#1D4ED8]" />
                 Explode Architecture
               </button>
             </div>
@@ -146,20 +146,20 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
           className="flex min-h-[55vh] items-center lg:min-h-[80vh] lg:justify-end"
         >
           <div className="cv-surface-3d pointer-events-auto max-w-md rounded-2xl p-7 sm:p-8">
-            <p className="font-mono text-xs text-[#7CE3FF]">
+            <p className="font-mono text-xs text-[#1D4ED8]">
               02 · Verifiable Readiness
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-[#F4F4F5] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold text-[#0F1419] sm:text-3xl">
               Zero noise. Pure verifiable readiness.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#8B8F9A]">
+            <p className="mt-3 text-sm leading-relaxed text-[#525C6A]">
               RAG study citations, deterministic heuristic placement scoring, and
               GitHub commit verification eliminate guesswork. Currently tracking{' '}
-              <span className="font-mono text-[#F4F4F5] tabular-nums">
+              <span className="font-mono text-[#0F1419] tabular-nums">
                 {workspace.skills.length}
               </span>{' '}
               live skill nodes at{' '}
-              <span className="font-mono text-[#7CE3FF] tabular-nums">
+              <span className="font-mono text-[#1D4ED8] tabular-nums">
                 {placementReport.overallPlacementScore}/100
               </span>{' '}
               overall readiness.
@@ -173,34 +173,34 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
           className="flex min-h-[60vh] items-center lg:min-h-[85vh]"
         >
           <div className="cv-surface-3d pointer-events-auto max-w-md rounded-2xl p-7 sm:p-8">
-            <p className="font-mono text-xs text-[#7CE3FF]">
+            <p className="font-mono text-xs text-[#1D4ED8]">
               03 · Architecture Breakdown
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-[#F4F4F5] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold text-[#0F1419] sm:text-3xl">
               Three precision layers working as one.
             </h2>
-            <div className="mt-5 divide-y divide-white/8 text-sm">
+            <div className="mt-5 divide-y divide-[#E2E6ED] text-sm">
               <div className="py-3 first:pt-0">
-                <p className="font-mono text-xs font-semibold text-[#7CE3FF]">
+                <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
                   Layer A · Knowledge Core (PKG)
                 </p>
-                <p className="mt-1 text-xs text-[#8B8F9A]">
+                <p className="mt-1 text-xs text-[#525C6A]">
                   PostgreSQL-persisted mastery graph synced across every workspace action.
                 </p>
               </div>
               <div className="py-3">
-                <p className="font-mono text-xs font-semibold text-[#7CE3FF]">
+                <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
                   Layer B · Skill Gimbal (SM-2 &amp; Audits)
                 </p>
-                <p className="mt-1 text-xs text-[#8B8F9A]">
+                <p className="mt-1 text-xs text-[#525C6A]">
                   Spaced-repetition flashcards, OWASP code reviews, and Google XYZ resume rewrites.
                 </p>
               </div>
               <div className="py-3 last:pb-0">
-                <p className="font-mono text-xs font-semibold text-[#7CE3FF]">
+                <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
                   Layer C · Agent Array (10 Specialists)
                 </p>
-                <p className="mt-1 text-xs text-[#8B8F9A]">
+                <p className="mt-1 text-xs text-[#525C6A]">
                   IntentRouter dispatches Study, Coding, Interview, Project, Startup, and Analytics agents.
                 </p>
               </div>
@@ -214,16 +214,16 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
           className="flex min-h-[55vh] items-center lg:min-h-[80vh] lg:justify-end"
         >
           <div className="cv-surface-3d pointer-events-auto max-w-md rounded-2xl p-7 sm:p-8">
-            <p className="font-mono text-xs text-[#7CE3FF]">
+            <p className="font-mono text-xs text-[#1D4ED8]">
               04 · Studio-Quiet Daily Flow
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-[#F4F4F5] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold text-[#0F1419] sm:text-3xl">
               Built for deep focus, not notification fatigue.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#8B8F9A]">
+            <p className="mt-3 text-sm leading-relaxed text-[#525C6A]">
               Calm graphite surfaces, tactile keyboard navigation via Quick Jump,
               and time-boxed Pomodoro study sprints keep you in flow across your{' '}
-              <span className="font-mono text-[#F4F4F5] tabular-nums">
+              <span className="font-mono text-[#0F1419] tabular-nums">
                 {workspace.profile.streakDays}-day
               </span>{' '}
               streak.
@@ -234,12 +234,12 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
         {/* 100%: Two-Column Specs + Closing CTA */}
         <section id="stage-specs" className="pt-8">
           <div className="cv-surface-3d pointer-events-auto rounded-2xl p-7 sm:p-10">
-            <div className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-4 border-b border-[#E2E6ED] pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="font-mono text-xs text-[#7CE3FF]">
+                <p className="font-mono text-xs text-[#1D4ED8]">
                   05 · Technical Specifications
                 </p>
-                <h2 className="mt-2 text-2xl font-bold text-[#F4F4F5] sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-bold text-[#0F1419] sm:text-3xl">
                   Engineered for real placement outcomes.
                 </h2>
               </div>
@@ -264,10 +264,10 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
               ].map(([label, value]) => (
                 <div
                   key={label}
-                  className="flex flex-col gap-1 border-b border-white/8 py-3"
+                  className="flex flex-col gap-1 border-b border-[#E2E6ED] py-3"
                 >
-                  <span className="font-mono text-xs text-[#8B8F9A]">{label}</span>
-                  <span className="text-sm font-medium text-[#F4F4F5]">{value}</span>
+                  <span className="font-mono text-xs text-[#525C6A]">{label}</span>
+                  <span className="text-sm font-medium text-[#0F1419]">{value}</span>
                 </div>
               ))}
             </div>
@@ -293,8 +293,8 @@ export const SpatialShowcaseView: React.FC<SpatialShowcaseViewProps> = ({
               onClick={() => jumpToStage(domId, beat, prog)}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeBeat === beat
-                  ? 'bg-[#7CE3FF] text-[#0B0C10]'
-                  : 'text-[#8B8F9A] hover:bg-white/5 hover:text-[#F4F4F5]'
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-[#525C6A] hover:bg-[#F1F3F7] hover:text-[#0F1419]'
               }`}
             >
               {label}
