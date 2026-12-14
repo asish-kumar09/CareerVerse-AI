@@ -218,8 +218,8 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({ onOpenAuth }) 
             >
               <div>
                 <p className="text-sm font-medium text-[#525C6A]">
-                  Engineering Career Studio <span aria-hidden="true">·</span> Placement &amp; Study Workspace
-                </p>
+  StudentCareerVerse <span aria-hidden="true">·</span> Engineering Career Studio and Placement Workspace
+</p>
                 <h1 className="mt-5 font-display text-[clamp(2.45rem,4.5vw,3.9rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#0F1419]">
                   Prepare for software offers with measurable clarity.
                 </h1>
